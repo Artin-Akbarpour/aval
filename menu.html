@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>اول مارکت | منوی دیجیتال</title>
+    <!-- Tailwind CSS 4 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="template/css/style.css">
+    <style>
+        .menu-container {
+            height: calc(100vh - 135px);
+        }
+        .category-sidebar {
+            border-left: 1px solid #f1f5f9;
+        }
+        .sidebar-item.active {
+            color: #00b894;
+            border-right: 3px solid #00b894;
+            background-color: #f0fdf4;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container bg-white pb-0">
+        <!-- Shop Info Header -->
+        <div class="bg-white p-4 border-b border-slate-100 sticky top-0 z-30 shadow-sm">
+            <div class="flex items-center gap-3">
+                <button onclick="history.back()" class="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center border border-slate-100 text-slate-700">
+                    <i class="fas fa-chevron-right text-sm"></i>
+                </button>
+                <div class="flex-grow">
+                    <h2 id="shop-name" class="text-sm font-black text-slate-800">نام فروشگاه</h2>
+                    <p id="shop-desc" class="text-[10px] text-slate-400 truncate max-w-[240px]">توضیحات کوتاه فروشگاه</p>
+                </div>
+                <!-- Status Badge -->
+                <div id="shop-status-badge">
+                    <!-- Dynamic badge: Open/Closed -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Split Layout (Right Sidebar + Left Products) -->
+        <div class="flex menu-container overflow-hidden">
+            <!-- Right Sidebar: Sub-categories (Vertical) -->
+            <div id="category-sidebar" class="w-1/4 bg-slate-50 flex flex-col py-2 overflow-y-auto no-scrollbar category-sidebar text-xs text-slate-600 font-medium">
+                <!-- Dynamic categories loaded here -->
+            </div>
+
+            <!-- Left Products: Items (Scrollable) -->
+            <div id="products-list-scroll" class="w-3/4 overflow-y-auto p-3 space-y-6 no-scrollbar">
+                <!-- Dynamic items grouped by sub-category loaded here -->
+            </div>
+        </div>
+
+        <!-- Sticky Floating Cart Bar -->
+        <div id="sticky-cart-bar" class="fixed bottom-20 left-50 -translate-x-50 w-full max-w-[440px] px-4 hidden z-40">
+            <a href="cart.html" class="bg-emerald-500 hover:bg-emerald-600 text-white rounded-2xl p-4 flex justify-between items-center shadow-lg shadow-emerald-500/30 transition-all transform hover:scale-[1.02]">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center text-white">
+                        <i class="fas fa-shopping-basket"></i>
+                    </div>
+                    <div>
+                        <span id="sticky-cart-qty" class="text-xs font-bold block">۰ کالا</span>
+                        <span class="text-[9px] text-emerald-100">در سبد خرید شما</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="sticky-cart-total" class="text-sm font-black">۰ تومان</span>
+                    <i class="fas fa-chevron-left text-xs"></i>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="template/js/app.js"></script>
+    <script>
+        let currentShopId = null;
+        let shopObj = null;
+        let shopProducts = [];
+        let groupedProducts = {};
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const user = checkAuth();
+            if (!user) return;
+
+            // Get Shop ID from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            currentShopId = parseInt(urlParams.get('id')) || 1;
+
+            const db = getDB();
+            shopObj = db.shops.find(s => s.id === currentShopId);
+
+            if (!shopObj) {
+                showToast("فروشگاه یافت نشد.", "error");
+                setTimeout(() => { window.location.href = "home.html"; }, 1500);
+                return;
+            }
+
+            // Fill header info
+            document.getElementById("shop-name").textContent = shopObj.name;
+            document.getElementById("shop-desc").textContent = shopObj.description;
+            
+            const statusBadge = document.getElementById("shop-status-badge");
+            if (shopObj.isOpen) {
+                statusBadge.innerHTML = `<span class="bg-emerald-100 text-emerald-700 text-[9px] font-bold px-2 py-1 rounded-full">باز است</span>`;
+            } else {
+                statusBadge.innerHTML = `<span class="bg-red-100 text-red-700 text-[9px] font-bold px-2 py-1 rounded-full">بسته</span>`;
+                showToast("این فروشگاه بسته است و امکان ثبت سفارش ندارد.", "error");
+            }
+
+            // Get products for this shop
+            shopProducts = db.products.filter(p => p.shopId === currentShopId);
+
+            // Group products into sub-categories
+            groupProducts();
+
+            // Render right category sidebar
+            renderSidebar();
+
+            // Render left products
+            renderProductsList();
+
+            // Update Cart UI
+            updateCartStickyBar();
+
+            // Render Bottom Navigation
+            renderBottomNavigation('home');
+        });
+
+        // Group products into subcategories based on their names/types to make a clean menu
+        function groupProducts() {
+            groupedProducts = {};
+            
+            shopProducts.forEach(prod => {
+                // simple grouping heuristic based on product names
+                let catName = "سایر اقلام";
+                
+                if (shopObj.category === "supermarket") {
+                    if (prod.name.includes("شیر") || prod.name.includes("پنیر") || prod.name.includes("ماست")) {
+                        catName = "لبنیات تازه";
+                    } else if (prod.name.includes("چیپس") || prod.name.includes("پفک") || prod.name.includes("نوشابه")) {
+                        catName = "تنقلات و نوشیدنی";
+                    } else {
+                        catName = "خواربار و اساسی";
+                    }
+                } else if (shopObj.category === "pharmacy") {
+                    if (prod.name.includes("قرص") || prod.name.includes("کپسول")) {
+                        catName = "داروهای عمومی";
+                    } else {
+                        catName = "بهداشتی و آرایشی";
+                    }
+                } else if (shopObj.category === "bakery") {
+                    if (prod.name.includes("سنگک")) {
+                        catName = "نان سنتی";
+                    } else {
+                        catName = "نان فانتزی";
+                    }
+                } else if (shopObj.category === "nuts") {
+                    if (prod.name.includes("پسته") || prod.name.includes("بادام") || prod.name.includes("مغز")) {
+                        catName = "مغزیجات لوکس";
+                    } else {
+                        catName = "خشکبار و میوه خشک";
+                    }
+                } else if (shopObj.category === "confectionery") {
+                    if (prod.name.includes("خامه") || prod.name.includes("تر") || prod.name.includes("شکلاتی")) {
+                        catName = "شیرینی تر و کیک";
+                    } else {
+                        catName = "شیرینی خشک و دسر";
+                    }
+                }
+
+                if (!groupedProducts[catName]) {
+                    groupedProducts[catName] = [];
+                }
+                groupedProducts[catName].push(prod);
+            });
+        }
+
+        function renderSidebar() {
+            const sidebar = document.getElementById("category-sidebar");
+            sidebar.innerHTML = "";
+
+            Object.keys(groupedProducts).forEach((catName, index) => {
+                const item = document.createElement("button");
+                item.className = `sidebar-item text-right py-3 px-3 border-r-2 border-transparent transition-all ${index === 0 ? 'active' : ''}`;
+                item.onclick = () => {
+                    // Activate item
+                    document.querySelectorAll(".sidebar-item").forEach(el => el.classList.remove("active"));
+                    item.classList.add("active");
+                    
+                    // Scroll to section
+                    const section = document.getElementById(`sec-${index}`);
+                    if (section) {
+                        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                };
+                item.innerHTML = `<span>${catName}</span>`;
+                sidebar.appendChild(item);
+            });
+        }
+
+        function renderProductsList() {
+            const container = document.getElementById("products-list-scroll");
+            container.innerHTML = "";
+
+            const cart = getCart();
+
+            Object.keys(groupedProducts).forEach((catName, secIndex) => {
+                const section = document.createElement("div");
+                section.id = `sec-${secIndex}`;
+                section.className = "space-y-3";
+
+                section.innerHTML = `<h3 class="text-xs font-black text-slate-400 border-b border-slate-100 pb-1.5 mb-2">${catName}</h3>`;
+
+                groupedProducts[catName].forEach(prod => {
+                    const cartItem = cart.items.find(item => item.productId === prod.id);
+                    const qty = cartItem ? cartItem.quantity : 0;
+                    
+                    const prodEl = document.createElement("div");
+                    prodEl.className = "flex justify-between items-center gap-3 bg-white p-2 border border-slate-100 rounded-2xl shadow-sm";
+                    
+                    prodEl.innerHTML = `
+                        <!-- Left Details -->
+                        <div class="flex-grow flex flex-col justify-between h-20 py-0.5">
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-800 leading-relaxed">${prod.name}</h4>
+                                <p class="text-[10px] text-slate-400 mt-1 line-clamp-1">${prod.description}</p>
+                            </div>
+                            <div class="flex justify-between items-center mt-1">
+                                <span class="text-xs font-black text-slate-700">${formatCurrency(prod.price)}</span>
+                                <span class="text-[9px] text-slate-400">موجودی: ${toPersianDigits(prod.qty)}</span>
+                            </div>
+                        </div>
+
+                        <!-- Right Image & Actions -->
+                        <div class="flex flex-col items-center gap-1.5 flex-shrink-0">
+                            <div class="w-16 h-16 rounded-xl overflow-hidden shadow-inner bg-slate-100">
+                                <img src="${prod.image}" alt="${prod.name}" class="w-full h-full object-cover">
+                            </div>
+                            
+                            <!-- Dynamic add or quantity button -->
+                            <div id="btn-container-${prod.id}" class="w-16">
+                                ${qty > 0 ? `
+                                    <div class="flex items-center justify-between bg-emerald-500 text-white rounded-lg px-1 py-0.5 text-xs font-bold">
+                                        <button onclick="changeQty(${prod.id}, 1)" class="w-5 h-5 flex items-center justify-center text-sm focus:outline-none">+</button>
+                                        <span class="text-[10px]">${toPersianDigits(qty)}</span>
+                                        <button onclick="changeQty(${prod.id}, -1)" class="w-5 h-5 flex items-center justify-center text-sm focus:outline-none">-</button>
+                                    </div>
+                                ` : `
+                                    <button onclick="addItem(${prod.id})" class="w-full bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-100 font-bold py-1 px-2 rounded-lg text-2xs focus:outline-none transition-colors">
+                                        افزودن
+                                    </button>
+                                `}
+                            </div>
+                        </div>
+                    `;
+                    section.appendChild(prodEl);
+                });
+
+                container.appendChild(section);
+            });
+        }
+
+        function addItem(productId) {
+            if (!shopObj.isOpen) {
+                showToast("فروشگاه بسته است.", "error");
+                return;
+            }
+
+            const prod = shopProducts.find(p => p.id === productId);
+            if (!prod) return;
+
+            if (prod.qty <= 0) {
+                showToast("این محصول در حال حاضر ناموجود است.", "error");
+                return;
+            }
+
+            const result = addToCart(productId, currentShopId, prod);
+            
+            if (result.status === "shop_conflict") {
+                if (confirm(result.message)) {
+                    clearCart();
+                    addToCart(productId, currentShopId, prod);
+                    renderProductsList();
+                    updateCartStickyBar();
+                }
+            } else {
+                renderProductsList();
+                updateCartStickyBar();
+            }
+        }
+
+        function changeQty(productId, change) {
+            const prod = shopProducts.find(p => p.id === productId);
+            if (!prod) return;
+
+            // If increasing, check stock
+            if (change > 0) {
+                const cart = getCart();
+                const item = cart.items.find(i => i.productId === productId);
+                const currentQty = item ? item.quantity : 0;
+                if (currentQty >= prod.qty) {
+                    showToast("تعداد درخواستی بیشتر از موجودی انبار است.", "error");
+                    return;
+                }
+            }
+
+            updateCartQuantity(productId, change);
+            renderProductsList();
+            updateCartStickyBar();
+        }
+
+        function updateCartStickyBar() {
+            const stickyBar = document.getElementById("sticky-cart-bar");
+            const cartQty = document.getElementById("sticky-cart-qty");
+            const cartTotal = document.getElementById("sticky-cart-total");
+
+            const cart = getCart();
+
+            if (cart.items.length > 0 && cart.shopId === currentShopId) {
+                const totalItems = cart.items.reduce((sum, item) => sum + item.quantity, 0);
+                const totalPrice = cart.items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+                cartQty.textContent = toPersianDigits(totalItems) + " کالا";
+                cartTotal.textContent = formatCurrency(totalPrice);
+                
+                stickyBar.classList.remove("hidden");
+            } else {
+                stickyBar.classList.add("hidden");
+            }
+            
+            // Also update the bottom bar badge
+            updateCartBadge();
+        }
+    </script>
+</body>
+</html>

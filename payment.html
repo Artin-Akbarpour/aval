@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>درگاه پرداخت الکترونیک اول مارکت</title>
+    <!-- Tailwind CSS 4 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="template/css/style.css">
+    <style>
+        body {
+            background-color: #f1f5f9;
+        }
+        .bank-header {
+            background: linear-gradient(135deg, #1e3a8a, #0f172a);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container bg-slate-100 pb-4">
+        <!-- Bank Branding Header -->
+        <div class="bank-header text-white p-4 flex justify-between items-center shadow-md">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-amber-500 rounded-full flex items-center justify-center text-slate-900 font-black text-sm">ش</div>
+                <div>
+                    <h1 class="text-xs font-black tracking-wider">پرداخت الکترونیک شاپرک</h1>
+                    <p class="text-[8px] text-slate-300">شبکه الکترونیکی پرداخت کارت</p>
+                </div>
+            </div>
+            <div class="text-left">
+                <span class="text-[9px] text-slate-300 block">زمان باقی‌مانده</span>
+                <span id="bank-timer" class="text-xs font-mono font-bold text-amber-400">۱۰:۰۰</span>
+            </div>
+        </div>
+
+        <!-- Order Summary Banner -->
+        <div class="bg-white m-3 p-3.5 rounded-2xl border border-slate-200/60 shadow-sm flex justify-between items-center">
+            <div>
+                <span class="text-[9px] text-slate-400 block">پذیرنده:</span>
+                <span class="text-xs font-black text-slate-800">اول مارکت (Avel Market)</span>
+            </div>
+            <div class="text-left">
+                <span class="text-[9px] text-slate-400 block">مبلغ قابل پرداخت:</span>
+                <span id="payment-amount" class="text-sm font-black text-emerald-600">۰ تومان</span>
+            </div>
+        </div>
+
+        <!-- Payment Card Input Form -->
+        <div class="bg-white mx-3 p-4 rounded-2xl border border-slate-200/60 shadow-sm space-y-4">
+            <h3 class="text-xs font-black text-slate-700 pb-2 border-b border-slate-100 flex items-center gap-1.5">
+                <i class="fas fa-credit-card text-blue-800"></i>
+                <span>اطلاعات کارت بانکی</span>
+            </h3>
+
+            <div class="space-y-3.5 text-xs">
+                <!-- Card Number -->
+                <div>
+                    <label class="block font-bold text-slate-600 mb-1">شماره کارت ۱۶ رقمی</label>
+                    <div class="relative">
+                        <span class="absolute right-3 top-2.5 text-slate-400 text-sm">
+                            <i class="fas fa-credit-card"></i>
+                        </span>
+                        <input type="tel" id="card-num" placeholder="۶۰۳۷ - ۹۹۱۹ - **** - ****" maxlength="19"
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 pr-9 pl-3 text-slate-800 text-center font-bold tracking-widest text-sm focus:outline-none focus:ring-2 focus:ring-blue-800 dir-ltr" required>
+                    </div>
+                </div>
+
+                <!-- CVV2 & Expiry Date -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1">کد امنیتی CVV2</label>
+                        <input type="password" id="card-cvv2" placeholder="***" maxlength="4"
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 text-slate-800 text-center font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-800 dir-ltr" required>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1">تاریخ انقضا (ماه / سال)</label>
+                        <div class="flex gap-1.5 justify-center">
+                            <input type="tel" id="exp-year" placeholder="۰۵" maxlength="2"
+                                class="w-1/2 bg-slate-50 border border-slate-200 rounded-xl py-2 text-slate-800 text-center font-bold focus:outline-none focus:ring-2 focus:ring-blue-800 dir-ltr" required>
+                            <span class="text-slate-300 self-center">/</span>
+                            <input type="tel" id="exp-month" placeholder="۱۲" maxlength="2"
+                                class="w-1/2 bg-slate-50 border border-slate-200 rounded-xl py-2 text-slate-800 text-center font-bold focus:outline-none focus:ring-2 focus:ring-blue-800 dir-ltr" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CAPTCHA -->
+                <div class="grid grid-cols-2 gap-3 items-end">
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1">کد تصویر امنیتی</label>
+                        <input type="tel" id="captcha-input" placeholder="کد مقابل" maxlength="4"
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 text-slate-800 text-center font-bold focus:outline-none focus:ring-2 focus:ring-blue-800 dir-ltr" required>
+                    </div>
+                    <!-- Mock Captcha Box -->
+                    <div class="flex items-center justify-between bg-slate-100 rounded-xl border border-slate-200 px-3 h-[38px] select-none dir-ltr font-mono font-bold tracking-wider text-slate-600">
+                        <span id="captcha-val" class="italic line-through text-base">۶۴۸۲</span>
+                        <button onclick="refreshCaptcha()" type="button" class="text-slate-400 hover:text-slate-600 text-xs">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- OTP Second Password -->
+                <div>
+                    <label class="block font-bold text-slate-600 mb-1">رمز دوم پویا</label>
+                    <div class="flex gap-2">
+                        <input type="password" id="card-otp" placeholder="رمز پویای پیامک شده" maxlength="6"
+                            class="flex-grow bg-slate-50 border border-slate-200 rounded-xl py-2 px-3 text-slate-800 text-center font-bold focus:outline-none focus:ring-2 focus:ring-blue-800 dir-ltr" required>
+                        <button onclick="requestOTP()" type="button" class="bg-blue-900 hover:bg-blue-950 text-white text-2xs font-bold px-3 py-2 rounded-xl transition-colors min-w-[90px]">
+                            درخواست رمز پویا
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="px-3 mt-4 space-y-2">
+            <button onclick="submitPayment()" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl hover:bg-emerald-700 transition-colors shadow-lg shadow-emerald-600/20 text-xs">
+                تایید و پرداخت نهایی
+            </button>
+            <button onclick="cancelPayment()" class="w-full bg-slate-200 text-slate-700 font-bold py-3 rounded-xl hover:bg-slate-300 transition-colors text-xs">
+                انصراف و بازگشت
+            </button>
+        </div>
+
+        <!-- Security Warning -->
+        <div class="m-3 text-center text-[9px] text-slate-400 space-y-1">
+            <p>قبل از وارد کردن اطلاعات کارت، آدرس مرورگر را بررسی کنید که متعلق به شاپرک باشد.</p>
+            <p>© کلیه حقوق این سامانه متعلق به شبکه الکترونیکی پرداخت کارت (شاپرک) می‌باشد.</p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="template/js/app.js"></script>
+    <script>
+        let pendingOrder = null;
+        let timerVal = 600; // 10 minutes in seconds
+        let timerInterval;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            // Fetch pending order details
+            const rawOrder = localStorage.getItem("avel_pending_order");
+            if (!rawOrder) {
+                showToast("اطلاعات سفارش یافت نشد.", "error");
+                setTimeout(() => { window.location.href = "home.html"; }, 1500);
+                return;
+            }
+
+            pendingOrder = JSON.parse(rawOrder);
+            document.getElementById("payment-amount").textContent = formatCurrency(pendingOrder.total);
+
+            // Format card number with spaces automatically
+            const cardInput = document.getElementById("card-num");
+            cardInput.addEventListener("input", (e) => {
+                let val = cardInput.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+                let matches = val.match(/\d{4,16}/g);
+                let match = matches && matches[0] || '';
+                let parts = [];
+
+                for (let i = 0, len = match.length; i < len; i += 4) {
+                    parts.push(match.substring(i, i + 4));
+                }
+
+                if (parts.length > 0) {
+                    cardInput.value = parts.join(' ');
+                } else {
+                    cardInput.value = val;
+                }
+            });
+
+            refreshCaptcha();
+            startBankTimer();
+        });
+
+        function startBankTimer() {
+            clearInterval(timerInterval);
+            const timerEl = document.getElementById("bank-timer");
+
+            timerInterval = setInterval(() => {
+                timerVal--;
+                const min = Math.floor(timerVal / 60);
+                const sec = timerVal % 60;
+                
+                const minStr = min < 10 ? "0" + min : min;
+                const secStr = sec < 10 ? "0" + sec : sec;
+
+                timerEl.textContent = `${minStr}:${secStr}`;
+
+                if (timerVal <= 0) {
+                    clearInterval(timerInterval);
+                    showToast("زمان جلسه پرداخت شما به پایان رسید.", "error");
+                    setTimeout(() => { cancelPayment(); }, 1500);
+                }
+            }, 1000);
+        }
+
+        function refreshCaptcha() {
+            const code = Math.floor(1000 + Math.random() * 9000);
+            document.getElementById("captcha-val").textContent = code;
+        }
+
+        function requestOTP() {
+            showToast("رمز پویای یکبار مصرف به شماره موبایل شما پیامک شد.", "success");
+        }
+
+        function cancelPayment() {
+            localStorage.removeItem("avel_pending_order");
+            window.location.href = "checkout.html";
+        }
+
+        function submitPayment() {
+            const cardNum = document.getElementById("card-num").value.trim().replace(/\s/g, '');
+            const cvv2 = document.getElementById("card-cvv2").value.trim();
+            const year = document.getElementById("exp-year").value.trim();
+            const month = document.getElementById("exp-month").value.trim();
+            const captcha = document.getElementById("captcha-input").value.trim();
+            const otp = document.getElementById("card-otp").value.trim();
+
+            const captchaVal = document.getElementById("captcha-val").textContent;
+
+            // Form Validations
+            if (cardNum.length < 16) {
+                showToast("لطفاً شماره کارت ۱۶ رقمی را وارد کنید.", "error");
+                return;
+            }
+            if (cvv2.length < 3) {
+                showToast("کد CVV2 نامعتبر است.", "error");
+                return;
+            }
+            if (year.length < 2 || month.length < 2) {
+                showToast("تاریخ انقضای کارت نامعتبر است.", "error");
+                return;
+            }
+            if (captcha !== captchaVal) {
+                showToast("کد تصویر امنیتی اشتباه است.", "error");
+                refreshCaptcha();
+                return;
+            }
+            if (!otp) {
+                showToast("لطفاً رمز دوم پویا را وارد کنید.", "error");
+                return;
+            }
+
+            // Payment Success Flow
+            const db = getDB();
+            
+            // 1. Mark order as paid and insert into permanent orders database
+            const finalOrder = {
+                ...pendingOrder,
+                isPaid: true,
+                status: "pending" // starts as pending for the shop/admin panels to handle
+            };
+
+            db.orders.push(finalOrder);
+
+            // 2. Deduct product inventory in the database!
+            finalOrder.items.forEach(orderedItem => {
+                const dbProduct = db.products.find(p => p.id === orderedItem.productId);
+                if (dbProduct) {
+                    dbProduct.qty = Math.max(0, dbProduct.qty - orderedItem.quantity);
+                }
+            });
+
+            // Save finalized database state
+            saveDB(db);
+
+            // 3. Clean up temporary checkout items & clear customer cart
+            clearCart();
+            localStorage.removeItem("avel_pending_order");
+            localStorage.setItem("avel_last_success_order_id", finalOrder.id.toString());
+
+            showToast("پرداخت با موفقیت انجام شد. انتقال به اول مارکت...", "success");
+            
+            setTimeout(() => {
+                window.location.href = "success.html";
+            }, 1500);
+        }
+    </script>
+</body>
+</html>

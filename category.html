@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>اول مارکت | لیست فروشگاه‌ها</title>
+    <!-- Tailwind CSS 4 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="template/css/style.css">
+</head>
+<body>
+    <div class="app-container bg-slate-50">
+        <!-- Header -->
+        <div class="bg-white p-4 border-b border-slate-100 sticky top-0 z-30 flex items-center gap-3">
+            <button onclick="history.back()" class="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center border border-slate-100 text-slate-700">
+                <i class="fas fa-chevron-right text-sm"></i>
+            </button>
+            <div>
+                <h2 id="category-title" class="text-lg font-black text-slate-800">لیست فروشگاه‌ها</h2>
+                <p class="text-slate-500 text-xs">فروشگاه مورد نظر خود را انتخاب کنید</p>
+            </div>
+        </div>
+
+        <!-- Shops List -->
+        <div class="p-4 space-y-3" id="shops-list-container">
+            <!-- Dynamic Category Shops list loaded here -->
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="template/js/app.js"></script>
+    <script>
+        const CATEGORIES = {
+            supermarket: { name: "سوپرمارکت‌ها", icon: "shopping-basket" },
+            pharmacy: { name: "داروخانه‌ها", icon: "capsules" },
+            bakery: { name: "نانوایی‌ها", icon: "bread-slice" },
+            nuts: { name: "آجیل و خشکبار", icon: "seedling" },
+            confectionery: { name: "شیرینی و شکلات", icon: "cookie" }
+        };
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const user = checkAuth();
+            if (!user) return;
+
+            // Get Category Type from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const categoryKey = urlParams.get('type') || 'supermarket';
+
+            // Set Title
+            const categoryInfo = CATEGORIES[categoryKey] || CATEGORIES.supermarket;
+            document.getElementById("category-title").innerHTML = `
+                <i class="fas fa-${categoryInfo.icon} text-emerald-500 mr-1 text-base"></i>
+                <span>فروشگاه‌های ${categoryInfo.name}</span>
+            `;
+
+            // Load Shops
+            renderShops(categoryKey);
+
+            // Render Bottom Navigation
+            renderBottomNavigation('home'); // Category list is a sub-level of Home
+        });
+
+        function renderShops(categoryKey) {
+            const db = getDB();
+            const container = document.getElementById("shops-list-container");
+            container.innerHTML = "";
+
+            // Filter shops by category
+            const filteredShops = db.shops.filter(shop => shop.category === categoryKey);
+
+            if (filteredShops.length === 0) {
+                container.innerHTML = `
+                    <div class="flex flex-col items-center justify-center py-12 text-slate-400">
+                        <i class="fas fa-store-slash text-5xl mb-3"></i>
+                        <p class="text-sm font-medium">هیچ فروشگاهی در این دسته‌بندی یافت نشد.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filteredShops.forEach(shop => {
+                const distance = (Math.random() * 2 + 0.5).toFixed(1);
+                const deliveryTime = Math.round(distance * 8 + 15);
+
+                const card = document.createElement("div");
+                card.onclick = () => {
+                    if (shop.isOpen) {
+                        window.location.href = `menu.html?id=${shop.id}`;
+                    } else {
+                        showToast("این فروشگاه در حال حاضر بسته است.", "error");
+                    }
+                };
+                card.className = `bg-white rounded-2xl border border-slate-100 p-4 shadow-sm hover:shadow-md transition-all cursor-pointer relative flex flex-col gap-3 ${!shop.isOpen ? 'opacity-70' : ''}`;
+                
+                card.innerHTML = `
+                    <div class="flex gap-4">
+                        <!-- Shop Image -->
+                        <div class="relative w-24 h-24 rounded-2xl overflow-hidden flex-shrink-0 shadow-inner">
+                            <img src="${shop.image}" alt="${shop.name}" class="w-full h-full object-cover">
+                            ${!shop.isOpen ? `
+                                <div class="absolute inset-0 bg-black/60 flex items-center justify-center">
+                                    <span class="text-xs font-bold text-white bg-red-500 px-3 py-1 rounded-full">بسته‌است</span>
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <!-- Shop Details -->
+                        <div class="flex-grow flex flex-col justify-between py-1">
+                            <div>
+                                <div class="flex justify-between items-start">
+                                    <h3 class="text-sm font-black text-slate-800">${shop.name}</h3>
+                                    <div class="flex items-center gap-1 bg-amber-50 text-amber-600 px-2 py-0.5 rounded-lg text-[10px] font-bold">
+                                        <i class="fas fa-star text-[9px]"></i>
+                                        <span>${toPersianDigits(shop.rating)}</span>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-1 line-clamp-2">${shop.description}</p>
+                            </div>
+
+                            <!-- Commission Rate & Open indicator -->
+                            <div class="flex justify-between items-center mt-2">
+                                <span class="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-md font-bold">
+                                    کارمزد پیک: ${toPersianDigits(shop.commission)}٪
+                                </span>
+                                <span class="text-[10px] text-slate-400 font-medium">
+                                    <i class="fas fa-map-marked-alt text-slate-300"></i> ${shop.address.split('،')[0]}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Bar Details -->
+                    <div class="border-t border-slate-50 pt-2.5 flex justify-between items-center text-xs text-slate-500 font-medium">
+                        <div class="flex items-center gap-1.5">
+                            <i class="fas fa-motorcycle text-emerald-500 text-sm"></i>
+                            <span>ارسال سریع اول مارکت</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span><i class="fas fa-map-marker-alt"></i> ${toPersianDigits(distance)} کیلومتر</span>
+                            <span><i class="fas fa-clock"></i> ${toPersianDigits(deliveryTime)} دقیقه</span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>

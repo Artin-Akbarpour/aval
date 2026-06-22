@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>اول مارکت | تایید نهایی سفارش</title>
+    <!-- Tailwind CSS 4 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="template/css/style.css">
+</head>
+<body>
+    <div class="app-container bg-slate-50">
+        <!-- Header -->
+        <div class="bg-white p-4 border-b border-slate-100 sticky top-0 z-30 flex items-center gap-3">
+            <button onclick="history.back()" class="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center border border-slate-100 text-slate-700">
+                <i class="fas fa-chevron-right text-sm"></i>
+            </button>
+            <div>
+                <h2 class="text-lg font-black text-slate-800">تایید و پرداخت</h2>
+                <p class="text-slate-500 text-xs">خلاصه سفارش و جزئیات پرداخت</p>
+            </div>
+        </div>
+
+        <div class="p-4 space-y-4">
+            <!-- Delivery Info Card -->
+            <div class="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm space-y-3">
+                <h3 class="text-xs font-black text-slate-400 flex items-center gap-1.5 pb-2 border-b border-slate-50">
+                    <i class="fas fa-truck-loading text-emerald-500 text-sm"></i>
+                    <span>مشخصات تحویل گیرنده</span>
+                </h3>
+                <div class="space-y-2 text-xs text-slate-700">
+                    <div class="flex justify-between">
+                        <span class="text-slate-400 font-medium">تحویل‌گیرنده:</span>
+                        <span id="user-name" class="font-bold">...</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400 font-medium">شماره تماس:</span>
+                        <span id="user-phone" class="font-semibold">...</span>
+                    </div>
+                    <div class="flex flex-col gap-1 pt-1.5 border-t border-slate-50">
+                        <span class="text-slate-400 font-medium">آدرس دقیق ارسال:</span>
+                        <span id="user-address" class="font-semibold text-slate-800 leading-relaxed bg-slate-50 p-2 rounded-lg mt-1 border border-slate-100">...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Items Brief Card -->
+            <div class="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm space-y-3">
+                <h3 class="text-xs font-black text-slate-400 flex items-center gap-1.5 pb-2 border-b border-slate-50">
+                    <i class="fas fa-shopping-basket text-emerald-500 text-sm"></i>
+                    <span>اقلام سفارش</span>
+                </h3>
+                <div id="checkout-items-list" class="space-y-2.5 max-h-40 overflow-y-auto pr-1 no-scrollbar">
+                    <!-- Dynamic Items list -->
+                </div>
+            </div>
+
+            <!-- Discount Code Input -->
+            <div class="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm space-y-3">
+                <h3 class="text-xs font-black text-slate-400 flex items-center gap-1.5">
+                    <i class="fas fa-gift text-emerald-500 text-sm"></i>
+                    <span>کد تخفیف</span>
+                </h3>
+                <div class="flex gap-2">
+                    <input type="text" id="coupon-input" placeholder="مثال: WELCOME" 
+                        class="flex-grow bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold uppercase placeholder:font-normal">
+                    <button onclick="applyCoupon()" class="bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-100 text-xs font-bold px-4 py-2 rounded-xl transition-colors">
+                        اعمال
+                    </button>
+                </div>
+                <div id="coupon-message" class="text-[10px] hidden">
+                    <!-- Coupon success/fail message -->
+                </div>
+            </div>
+
+            <!-- Payment Summary Card -->
+            <div class="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm space-y-3">
+                <h3 class="text-xs font-black text-slate-400 flex items-center gap-1.5 pb-2 border-b border-slate-50">
+                    <i class="fas fa-receipt text-emerald-500 text-sm"></i>
+                    <span>جزئیات صورتحساب</span>
+                </h3>
+                <div class="space-y-2.5 text-xs text-slate-700">
+                    <div class="flex justify-between font-medium">
+                        <span class="text-slate-400">جمع کل خرید:</span>
+                        <span id="subtotal-val">۰ تومان</span>
+                    </div>
+                    <div class="flex justify-between font-medium">
+                        <span class="text-slate-400">هزینه پیک موتوری:</span>
+                        <span>۱۵,۰۰۰ تومان</span>
+                    </div>
+                    <div id="discount-row" class="flex justify-between font-medium text-emerald-600 hidden">
+                        <span class="text-slate-400">میزان تخفیف:</span>
+                        <span id="discount-val">۰ تومان</span>
+                    </div>
+                    <div class="flex justify-between text-sm font-black text-slate-800 pt-2.5 border-t border-slate-50">
+                        <span>مبلغ نهایی قابل پرداخت:</span>
+                        <span id="total-val" class="text-emerald-600">۰ تومان</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pay Button -->
+            <button onclick="proceedToPayment()" class="w-full bg-emerald-500 text-white font-bold py-3.5 rounded-2xl hover:bg-emerald-600 transition-colors shadow-lg shadow-emerald-500/20 text-sm flex items-center justify-center gap-2">
+                <i class="fas fa-credit-card"></i>
+                <span>پرداخت آنلاین و ثبت سفارش</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="template/js/app.js"></script>
+    <script>
+        let subtotal = 0;
+        let deliveryFee = 15000;
+        let discount = 0;
+        let discountPercent = 0;
+        let activeCouponCode = null;
+        let finalTotal = 0;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const user = checkAuth();
+            if (!user) return;
+
+            // Fill User Info
+            document.getElementById("user-name").textContent = user.name;
+            document.getElementById("user-phone").textContent = toPersianDigits(user.phone);
+            document.getElementById("user-address").textContent = user.address;
+
+            // Fill Items list
+            renderCheckoutItems();
+
+            // Render bottom nav
+            renderBottomNavigation('cart');
+        });
+
+        function renderCheckoutItems() {
+            const cart = getCart();
+            const container = document.getElementById("checkout-items-list");
+            
+            if (cart.items.length === 0) {
+                window.location.href = "cart.html";
+                return;
+            }
+
+            container.innerHTML = "";
+            subtotal = 0;
+
+            cart.items.forEach(item => {
+                subtotal += (item.price * item.quantity);
+                
+                const itemEl = document.createElement("div");
+                itemEl.className = "flex justify-between items-center text-xs text-slate-700 font-medium";
+                itemEl.innerHTML = `
+                    <div class="flex items-center gap-1.5">
+                        <span class="bg-slate-100 text-slate-600 text-[10px] w-5 h-5 rounded flex items-center justify-center font-bold">${toPersianDigits(item.quantity)}</span>
+                        <span class="truncate max-w-[180px] text-slate-800">${item.name}</span>
+                    </div>
+                    <span class="text-slate-600">${formatCurrency(item.price * item.quantity)}</span>
+                `;
+                container.appendChild(itemEl);
+            });
+
+            updateBillSummary();
+        }
+
+        function updateBillSummary() {
+            discount = Math.round(subtotal * (discountPercent / 100));
+            finalTotal = subtotal + deliveryFee - discount;
+
+            document.getElementById("subtotal-val").textContent = formatCurrency(subtotal);
+            
+            const discountRow = document.getElementById("discount-row");
+            const discountVal = document.getElementById("discount-val");
+            if (discount > 0) {
+                discountVal.textContent = "– " + formatCurrency(discount);
+                discountRow.classList.remove("hidden");
+            } else {
+                discountRow.classList.add("hidden");
+            }
+
+            document.getElementById("total-val").textContent = formatCurrency(finalTotal);
+        }
+
+        function applyCoupon() {
+            const codeInput = document.getElementById("coupon-input").value.trim().toUpperCase();
+            const msgEl = document.getElementById("coupon-message");
+
+            if (!codeInput) {
+                showToast("لطفا کد تخفیف را وارد کنید.", "error");
+                return;
+            }
+
+            const db = getDB();
+            // Search for active coupon
+            const coupon = db.coupons.find(c => c.code.toUpperCase() === codeInput);
+
+            if (coupon) {
+                discountPercent = coupon.percent;
+                activeCouponCode = coupon.code;
+                
+                msgEl.className = "text-[10px] text-emerald-600 font-bold mt-1";
+                msgEl.textContent = `✓ کد تخفیف ${toPersianDigits(coupon.percent)} درصدی با موفقیت اعمال شد. (${coupon.description})`;
+                msgEl.classList.remove("hidden");
+                
+                showToast("کد تخفیف با موفقیت اعمال شد.", "success");
+                updateBillSummary();
+            } else {
+                discountPercent = 0;
+                activeCouponCode = null;
+                
+                msgEl.className = "text-[10px] text-red-500 font-bold mt-1";
+                msgEl.textContent = "✖ کد تخفیف وارد شده نامعتبر یا منقضی شده است.";
+                msgEl.classList.remove("hidden");
+                
+                showToast("کد تخفیف نامعتبر است.", "error");
+                updateBillSummary();
+            }
+        }
+
+        function proceedToPayment() {
+            const cart = getCart();
+            const db = getDB();
+            const user = db.currentUser;
+            const shop = db.shops.find(s => s.id === cart.shopId);
+
+            // Generate temporary pending order
+            const orderId = Math.floor(1000000 + Math.random() * 9000000);
+            
+            const pendingOrder = {
+                id: orderId,
+                customerName: user.name,
+                customerPhone: user.phone,
+                customerAddress: user.address,
+                shopId: cart.shopId,
+                shopName: shop ? shop.name : "فروشگاه اول مارکت",
+                items: cart.items.map(item => ({
+                    productId: item.productId,
+                    name: item.name,
+                    price: item.price,
+                    quantity: item.quantity
+                })),
+                subtotal: subtotal,
+                deliveryFee: deliveryFee,
+                discount: discount,
+                total: finalTotal,
+                status: "pending", // Starts at pending
+                date: new Date().toISOString().split('T')[0],
+                courierId: null,
+                courierName: null,
+                paymentMethod: "online",
+                isPaid: false, // Will become true upon payment success
+                couponApplied: activeCouponCode
+            };
+
+            // Temporarily store this order in localStorage so the payment gateway can reference it
+            localStorage.setItem("avel_pending_order", JSON.stringify(pendingOrder));
+            
+            // Go to payment gateway page
+            showToast("انتقال به درگاه بانکی پرداخت...", "success");
+            setTimeout(() => {
+                window.location.href = "payment.html";
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

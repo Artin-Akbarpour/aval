@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>اول مارکت | پیگیری سفارش</title>
+    <!-- Tailwind CSS 4 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="template/css/style.css">
+    <style>
+        .step-line {
+            position: absolute;
+            right: 23px;
+            top: 24px;
+            bottom: -24px;
+            width: 2px;
+            background-color: #e2e8f0;
+            z-index: 10;
+        }
+        .step-line.active {
+            background-color: #00b894;
+        }
+        .step-dot {
+            position: relative;
+            z-index: 20;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container bg-slate-50">
+        <!-- Header -->
+        <div class="bg-white p-4 border-b border-slate-100 sticky top-0 z-30 flex items-center gap-3">
+            <button onclick="window.location.href='home.html'" class="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center border border-slate-100 text-slate-700">
+                <i class="fas fa-chevron-right text-sm"></i>
+            </button>
+            <div>
+                <h2 class="text-lg font-black text-slate-800">روند ارسال سفارش</h2>
+                <p class="text-slate-500 text-xs">پیگیری لحظه‌ای سفارش شما</p>
+            </div>
+        </div>
+
+        <div class="p-4 space-y-4">
+            <!-- Order Status Card -->
+            <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm space-y-4">
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-slate-400 font-medium">کد رهگیری:</span>
+                    <span id="order-id-display" class="font-black text-slate-800 tracking-wider">...</span>
+                </div>
+                <div class="flex justify-between items-center text-xs pb-3 border-b border-slate-50">
+                    <span class="text-slate-400 font-medium">فروشگاه صادرکننده:</span>
+                    <span id="shop-name-display" class="font-bold text-emerald-600">...</span>
+                </div>
+
+                <!-- Timeline Stages -->
+                <div class="relative space-y-6 py-2">
+                    <!-- Step 1 -->
+                    <div class="flex gap-4 items-start relative">
+                        <div id="line-1" class="step-line"></div>
+                        <div id="dot-1" class="step-dot w-12 h-12 rounded-full bg-slate-100 border-2 border-slate-200 flex items-center justify-center text-slate-400 text-lg transition-colors">
+                            <i class="fas fa-receipt"></i>
+                        </div>
+                        <div class="flex flex-col pt-1">
+                            <h4 id="title-1" class="text-xs font-black text-slate-400 transition-colors">تایید سفارش</h4>
+                            <p id="desc-1" class="text-[10px] text-slate-400 mt-0.5">سفارش شما با موفقیت پرداخت و تایید شد.</p>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="flex gap-4 items-start relative">
+                        <div id="line-2" class="step-line"></div>
+                        <div id="dot-2" class="step-dot w-12 h-12 rounded-full bg-slate-100 border-2 border-slate-200 flex items-center justify-center text-slate-400 text-lg transition-colors">
+                            <i class="fas fa-box-open"></i>
+                        </div>
+                        <div class="flex flex-col pt-1">
+                            <h4 id="title-2" class="text-xs font-black text-slate-400 transition-colors">درحال آماده‌سازی</h4>
+                            <p id="desc-2" class="text-[10px] text-slate-400 mt-0.5">اقلام سفارش در فروشگاه در حال بسته‌بندی است.</p>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="flex gap-4 items-start relative">
+                        <div id="line-3" class="step-line"></div>
+                        <div id="dot-3" class="step-dot w-12 h-12 rounded-full bg-slate-100 border-2 border-slate-200 flex items-center justify-center text-slate-400 text-lg transition-colors">
+                            <i class="fas fa-motorcycle"></i>
+                        </div>
+                        <div class="flex flex-col pt-1">
+                            <h4 id="title-3" class="text-xs font-black text-slate-400 transition-colors">تحویل به پیک موتوری</h4>
+                            <p id="desc-3" class="text-[10px] text-slate-400 mt-0.5">پیک موتوری سفارش را دریافت کرده و در مسیر شماست.</p>
+                        </div>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="flex gap-4 items-start relative">
+                        <div id="dot-4" class="step-dot w-12 h-12 rounded-full bg-slate-100 border-2 border-slate-200 flex items-center justify-center text-slate-400 text-lg transition-colors">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <div class="flex flex-col pt-1">
+                            <h4 id="title-4" class="text-xs font-black text-slate-400 transition-colors">تحویل به مشتری</h4>
+                            <p id="desc-4" class="text-[10px] text-slate-400 mt-0.5">سفارش درب منزل تحویل شما شد. نوش جان!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Assigned Courier Card -->
+            <div id="courier-card" class="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm hidden">
+                <h3 class="text-xs font-black text-slate-400 mb-3 pb-2 border-b border-slate-50">اطلاعات سفیر ارسال</h3>
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 bg-slate-100 border border-slate-200 rounded-2xl flex items-center justify-center text-slate-400 text-2xl">
+                            <i class="fas fa-user-ninja text-emerald-600"></i>
+                        </div>
+                        <div>
+                            <h4 id="courier-name" class="text-xs font-black text-slate-800">نام سفیر...</h4>
+                            <p class="text-[9px] text-slate-400 mt-0.5">سفیر اول مارکت (پیک موتوری)</p>
+                        </div>
+                    </div>
+                    <!-- Call Button -->
+                    <a id="courier-phone-call" href="tel:#" class="w-10 h-10 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 rounded-xl border border-emerald-100 flex items-center justify-center">
+                        <i class="fas fa-phone-alt"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Simulating Button (Only for demo testing) -->
+            <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 flex justify-between items-center">
+                <div class="text-right">
+                    <h4 class="text-xs font-bold text-emerald-800">شبیه‌ساز گام‌های سفارش</h4>
+                    <p class="text-[10px] text-emerald-600 mt-0.5">مراحل ارسال را فوراً جلو ببرید تا کارکرد را ببینید</p>
+                </div>
+                <button onclick="simulateNextStep()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-2xs px-3.5 py-2 rounded-xl transition-all shadow-sm">
+                    گام بعدی <i class="fas fa-forward mr-0.5"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="template/js/app.js"></script>
+    <script>
+        let orderId = null;
+        let activeOrder = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const user = checkAuth();
+            if (!user) return;
+
+            // Get Order ID from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            orderId = parseInt(urlParams.get('id'));
+
+            if (!orderId) {
+                // Fetch last success order
+                const lastId = localStorage.getItem("avel_last_success_order_id");
+                orderId = lastId ? parseInt(lastId) : null;
+            }
+
+            if (!orderId) {
+                showToast("سفارشی جهت پیگیری یافت نشد.", "error");
+                setTimeout(() => { window.location.href = "home.html"; }, 1500);
+                return;
+            }
+
+            // Sync Timeline
+            syncOrderDetails();
+
+            // Refresh progress in real-time every 5 seconds
+            setInterval(syncOrderDetails, 5000);
+
+            // Render bottom navigation
+            renderBottomNavigation('home');
+        });
+
+        function syncOrderDetails() {
+            const db = getDB();
+            activeOrder = db.orders.find(o => o.id === orderId);
+
+            if (!activeOrder) return;
+
+            document.getElementById("order-id-display").textContent = toPersianDigits(activeOrder.id);
+            document.getElementById("shop-name-display").textContent = activeOrder.shopName;
+
+            // Reset classes
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`dot-${i}`).className = "step-dot w-12 h-12 rounded-full bg-slate-100 border-2 border-slate-200 flex items-center justify-center text-slate-400 text-lg transition-colors";
+                document.getElementById(`title-${i}`).className = "text-xs font-black text-slate-400 transition-colors";
+                document.getElementById(`desc-${i}`).className = "text-[10px] text-slate-400 mt-0.5";
+                
+                const line = document.getElementById(`line-${i}`);
+                if (line) line.className = "step-line";
+            }
+
+            // Define step activation mapping
+            // status: pending, preparing, delivering, delivered
+            let activeStep = 1;
+            if (activeOrder.status === "preparing") activeStep = 2;
+            if (activeOrder.status === "delivering") activeStep = 3;
+            if (activeOrder.status === "delivered") activeStep = 4;
+
+            // Paint active steps
+            for (let i = 1; i <= activeStep; i++) {
+                const dot = document.getElementById(`dot-${i}`);
+                const title = document.getElementById(`title-${i}`);
+                const desc = document.getElementById(`desc-${i}`);
+                const line = document.getElementById(`line-${i}`);
+
+                dot.className = "step-dot w-12 h-12 rounded-full bg-emerald-500 border-2 border-emerald-500 flex items-center justify-center text-white text-lg transition-colors shadow-md shadow-emerald-500/10";
+                title.className = "text-xs font-black text-slate-800 transition-colors";
+                desc.className = "text-[10px] text-slate-600 mt-0.5";
+
+                if (line && i < activeStep) {
+                    line.className = "step-line active";
+                }
+            }
+
+            // Render Courier Card if assigned
+            const courierCard = document.getElementById("courier-card");
+            if (activeOrder.courierId) {
+                document.getElementById("courier-name").textContent = activeOrder.courierName || "سفیر اول مارکت";
+                const dbCourier = db.couriers.find(c => c.id === activeOrder.courierId);
+                const phone = dbCourier ? dbCourier.phone : "۰۹۱۲۱۱۱۱۱۱۱";
+                document.getElementById("courier-phone-call").href = `tel:${phone}`;
+                courierCard.classList.remove("hidden");
+            } else {
+                courierCard.classList.add("hidden");
+            }
+        }
+
+        function simulateNextStep() {
+            if (!activeOrder) return;
+
+            const db = getDB();
+            const dbOrder = db.orders.find(o => o.id === orderId);
+
+            if (dbOrder.status === "pending") {
+                dbOrder.status = "preparing";
+                showToast("سفارش در حال آماده‌سازی قرار گرفت.", "info");
+            } else if (dbOrder.status === "preparing") {
+                dbOrder.status = "delivering";
+                // Assign a courier if none assigned
+                if (!dbOrder.courierId) {
+                    const freeCourier = db.couriers.find(c => c.isOnline && c.isFree) || db.couriers[0];
+                    dbOrder.courierId = freeCourier.id;
+                    dbOrder.courierName = freeCourier.name;
+                    freeCourier.isFree = false;
+                }
+                showToast("سفارش به پیک تحویل داده شد و در مسیر است.", "info");
+            } else if (dbOrder.status === "delivering") {
+                dbOrder.status = "delivered";
+                // Free the courier
+                if (dbOrder.courierId) {
+                    const courier = db.couriers.find(c => c.id === dbOrder.courierId);
+                    if (courier) courier.isFree = true;
+                }
+                showToast("سفارش با موفقیت تحویل داده شد. خرید کامل شد!", "success");
+            } else {
+                dbOrder.status = "pending";
+                dbOrder.courierId = null;
+                dbOrder.courierName = null;
+                showToast("سفارش دوباره به وضعیت پرداخت شده ریست شد.", "info");
+            }
+
+            saveDB(db);
+            syncOrderDetails();
+        }
+    </script>
+</body>
+</html>

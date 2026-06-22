@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>اول مارکت | ثبت موفق سفارش</title>
+    <!-- Tailwind CSS 4 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="template/css/style.css">
+</head>
+<body>
+    <div class="app-container bg-slate-50 justify-between">
+        <!-- Scrollable Content -->
+        <div class="p-6 space-y-6 flex-grow">
+            <!-- Animated Green Checkmark -->
+            <div class="flex flex-col items-center text-center mt-6">
+                <div class="w-20 h-20 bg-emerald-500 rounded-full flex items-center justify-center text-white text-4xl shadow-xl shadow-emerald-500/25 mb-4 animate-bounce">
+                    <i class="fas fa-check"></i>
+                </div>
+                <h2 class="text-2xl font-black text-slate-800">سفارش شما با موفقیت ثبت شد</h2>
+                <p class="text-xs text-slate-500 mt-1">با تشکر از اعتماد شما به اول مارکت</p>
+            </div>
+
+            <!-- Receipt Info Card -->
+            <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm space-y-4">
+                <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+                    <span class="text-xs text-slate-400 font-medium">کد رهگیری سفارش</span>
+                    <span id="tracking-code-display" class="text-sm font-black text-slate-800 tracking-wider">...</span>
+                </div>
+
+                <!-- Items Purchased -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold text-slate-700">اقلام سفارش داده شده:</h3>
+                    <div id="success-items-list" class="space-y-2.5 max-h-40 overflow-y-auto pr-1 no-scrollbar text-xs">
+                        <!-- Dynamic items list -->
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center pt-3 border-t border-slate-100 text-xs">
+                    <span class="text-slate-400 font-medium">مبلغ پرداخت شده</span>
+                    <span id="paid-amount-display" class="text-sm font-black text-emerald-600">۰ تومان</span>
+                </div>
+            </div>
+
+            <!-- Motorcycle Delivery Info Banner -->
+            <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 flex gap-3">
+                <div class="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center text-emerald-600 text-lg flex-shrink-0">
+                    <i class="fas fa-motorcycle animate-pulse"></i>
+                </div>
+                <div class="flex flex-col justify-center">
+                    <h4 class="text-xs font-bold text-emerald-800">پیک اول مارکت در مسیر فروشگاه</h4>
+                    <p class="text-[10px] text-emerald-600 mt-0.5">پیک موتوری برای دریافت و ارسال خریدهای شما اختصاص یافت.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sticky Bottom Buttons -->
+        <div class="p-6 bg-white border-t border-slate-100 space-y-2.5">
+            <button id="btn-track" class="w-full bg-emerald-500 text-white font-bold py-3.5 rounded-2xl hover:bg-emerald-600 transition-colors shadow-lg shadow-emerald-500/20 text-xs flex items-center justify-center gap-1.5">
+                <i class="fas fa-route"></i>
+                <span>مشاهده روند سفارش</span>
+            </button>
+            <a href="home.html" class="w-full bg-slate-100 text-slate-700 font-bold py-3.5 rounded-2xl hover:bg-slate-200 transition-colors text-xs flex items-center justify-center gap-1.5">
+                <i class="fas fa-home"></i>
+                <span>بازگشت به صفحه اصلی</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="template/js/app.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const user = checkAuth();
+            if (!user) return;
+
+            // Fetch last success order
+            const orderIdStr = localStorage.getItem("avel_last_success_order_id");
+            if (!orderIdStr) {
+                window.location.href = "home.html";
+                return;
+            }
+
+            const db = getDB();
+            const order = db.orders.find(o => o.id === parseInt(orderIdStr));
+
+            if (!order) {
+                window.location.href = "home.html";
+                return;
+            }
+
+            // Render tracking code and amount
+            document.getElementById("tracking-code-display").textContent = toPersianDigits(order.id);
+            document.getElementById("paid-amount-display").textContent = formatCurrency(order.total);
+
+            // Render items
+            const itemsContainer = document.getElementById("success-items-list");
+            itemsContainer.innerHTML = "";
+
+            order.items.forEach(item => {
+                const row = document.createElement("div");
+                row.className = "flex justify-between text-slate-700 font-medium";
+                row.innerHTML = `
+                    <span class="text-slate-800">
+                        ${item.name} <span class="text-[10px] text-slate-400">(${toPersianDigits(item.quantity)} عدد)</span>
+                    </span>
+                    <span class="text-slate-500">${formatCurrency(item.price * item.quantity)}</span>
+                `;
+                itemsContainer.appendChild(row);
+            });
+
+            // Set tracking button redirect link
+            document.getElementById("btn-track").onclick = () => {
+                window.location.href = `tracking.html?id=${order.id}`;
+            };
+
+            // Render bottom navigation
+            renderBottomNavigation('home');
+        });
+    </script>
+</body>
+</html>

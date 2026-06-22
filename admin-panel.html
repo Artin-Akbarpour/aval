@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>اول مارکت | پنل مدیریت</title>
+    <!-- Tailwind CSS 4 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="template/css/style.css">
+    <style>
+        .admin-scroll {
+            height: calc(100vh - 140px);
+            overflow-y: auto;
+        }
+        .admin-tab.active {
+            background-color: #00b894;
+            color: #ffffff;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container bg-slate-50 pb-0">
+        <!-- Sticky Header -->
+        <div class="bg-white p-4 border-b border-slate-100 sticky top-0 z-30 shadow-sm flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="w-9 h-9 bg-slate-800 rounded-xl flex items-center justify-center text-emerald-400">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <div>
+                    <h2 class="text-xs font-black text-slate-800">پنل مدیریت اول مارکت</h2>
+                    <p class="text-[9px] text-slate-400">مدیریت کل سیستم (دمو)</p>
+                </div>
+            </div>
+            <a href="login.html" class="text-xs text-red-500 font-bold hover:text-red-700">
+                <i class="fas fa-sign-out-alt"></i>
+            </a>
+        </div>
+
+        <!-- Navigation Tabs (Horizontal Scrolling) -->
+        <div class="bg-white border-b border-slate-100 flex gap-1.5 p-2 overflow-x-auto no-scrollbar">
+            <button onclick="switchTab('orders')" id="tab-orders" class="admin-tab flex-shrink-0 px-3.5 py-1.5 rounded-lg text-[10px] font-bold text-slate-500 active transition-all cursor-pointer">سفارشات</button>
+            <button onclick="switchTab('users')" id="tab-users" class="admin-tab flex-shrink-0 px-3.5 py-1.5 rounded-lg text-[10px] font-bold text-slate-500 transition-all cursor-pointer">کاربران</button>
+            <button onclick="switchTab('shops')" id="tab-shops" class="admin-tab flex-shrink-0 px-3.5 py-1.5 rounded-lg text-[10px] font-bold text-slate-500 transition-all cursor-pointer">فروشگاه‌ها</button>
+            <button onclick="switchTab('couriers')" id="tab-couriers" class="admin-tab flex-shrink-0 px-3.5 py-1.5 rounded-lg text-[10px] font-bold text-slate-500 transition-all cursor-pointer">پیک‌ها</button>
+            <button onclick="switchTab('comments')" id="tab-comments" class="admin-tab flex-shrink-0 px-3.5 py-1.5 rounded-lg text-[10px] font-bold text-slate-500 transition-all cursor-pointer">نظرات</button>
+            <button onclick="switchTab('coupons')" id="tab-coupons" class="admin-tab flex-shrink-0 px-3.5 py-1.5 rounded-lg text-[10px] font-bold text-slate-500 transition-all cursor-pointer">کدهای تخفیف</button>
+        </div>
+
+        <!-- Scrollable Content -->
+        <div class="admin-scroll p-4 no-scrollbar">
+            
+            <!-- SECTION: ORDERS -->
+            <div id="sect-orders" class="admin-section space-y-4">
+                <h3 class="text-xs font-black text-slate-800 flex items-center gap-1.5">
+                    <i class="fas fa-shopping-cart text-emerald-500"></i>
+                    <span>نظارت بر کلیه سفارشات</span>
+                </h3>
+                <div id="admin-orders-container" class="space-y-3">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+
+            <!-- SECTION: USERS -->
+            <div id="sect-users" class="admin-section space-y-4 hidden">
+                <h3 class="text-xs font-black text-slate-800 flex items-center gap-1.5">
+                    <i class="fas fa-users text-emerald-500"></i>
+                    <span>مدیریت خریداران ثبت‌نام شده</span>
+                </h3>
+                <div id="admin-users-container" class="space-y-2.5">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+
+            <!-- SECTION: SHOPS -->
+            <div id="sect-shops" class="admin-section space-y-4 hidden">
+                <h3 class="text-xs font-black text-slate-800 flex items-center gap-1.5">
+                    <i class="fas fa-store text-emerald-500"></i>
+                    <span>مدیریت شرکای تجاری (فروشگاه‌ها)</span>
+                </h3>
+                <div id="admin-shops-container" class="space-y-3">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+
+            <!-- SECTION: COURIERS -->
+            <div id="sect-couriers" class="admin-section space-y-4 hidden">
+                <h3 class="text-xs font-black text-slate-800 flex items-center gap-1.5">
+                    <i class="fas fa-motorcycle text-emerald-500"></i>
+                    <span>مدیریت سفیران پیک موتوری</span>
+                </h3>
+                <div id="admin-couriers-container" class="space-y-3">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+
+            <!-- SECTION: COMMENTS -->
+            <div id="sect-comments" class="admin-section space-y-4 hidden">
+                <h3 class="text-xs font-black text-slate-800 flex items-center gap-1.5">
+                    <i class="fas fa-comments text-emerald-500"></i>
+                    <span>اعتدال‌بخشی به نظرات کاربران</span>
+                </h3>
+                <div id="admin-comments-container" class="space-y-3">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+
+            <!-- SECTION: COUPONS -->
+            <div id="sect-coupons" class="admin-section space-y-4 hidden">
+                <div class="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm space-y-3">
+                    <h3 class="text-xs font-black text-slate-800 pb-2 border-b border-slate-50 flex items-center gap-1.5">
+                        <i class="fas fa-plus-circle text-emerald-500"></i>
+                        <span>ایجاد کد تخفیف جدید</span>
+                    </h3>
+                    <form id="new-coupon-form" class="space-y-3 text-xs">
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block font-bold text-slate-600 mb-1">کد تخفیف (لاتین)</label>
+                                <input type="text" id="cop-code" placeholder="EID2026" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 font-bold uppercase" required>
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-600 mb-1">درصد تخفیف</label>
+                                <input type="number" id="cop-percent" placeholder="20" min="1" max="100" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 font-bold" required>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-600 mb-1">توضیحات</label>
+                            <input type="text" id="cop-desc" placeholder="تخفیف جشنواره بهاره اول مارکت" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 font-medium" required>
+                        </div>
+                        <button type="submit" class="w-full bg-emerald-500 text-white font-bold py-2 rounded-xl text-xs hover:bg-emerald-600 transition-colors shadow-sm">
+                            ثبت و انتشار کوپن
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm space-y-3">
+                    <h3 class="text-xs font-black text-slate-800 pb-2 border-b border-slate-50">لیست کدهای فعال</h3>
+                    <div id="admin-coupons-container" class="space-y-2.5">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="template/js/app.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // Seed check
+            initDB();
+            
+            // Render first tab
+            switchTab('orders');
+
+            // Handle coupon form submit
+            document.getElementById("new-coupon-form").addEventListener("submit", (e) => {
+                e.preventDefault();
+                const code = document.getElementById("cop-code").value.trim().toUpperCase();
+                const percent = parseInt(document.getElementById("cop-percent").value);
+                const desc = document.getElementById("cop-desc").value.trim();
+
+                const db = getDB();
+                if (db.coupons.find(c => c.code.toUpperCase() === code)) {
+                    showToast("این کد تخفیف قبلاً وجود دارد.", "error");
+                    return;
+                }
+
+                db.coupons.push({ code, percent, description: desc });
+                saveDB(db);
+
+                document.getElementById("new-coupon-form").reset();
+                showToast("کد تخفیف جدید با موفقیت فعال شد.", "success");
+                renderCouponsTab();
+            });
+        });
+
+        function switchTab(tabKey) {
+            // Activate tab button class
+            document.querySelectorAll(".admin-tab").forEach(el => el.classList.remove("active"));
+            document.getElementById(`tab-${tabKey}`).classList.add("active");
+
+            // Hide all sections
+            document.querySelectorAll(".admin-section").forEach(el => el.classList.add("hidden"));
+            document.getElementById(`sect-${tabKey}`).classList.remove("hidden");
+
+            // Load appropriate data
+            if (tabKey === 'orders') renderOrdersTab();
+            if (tabKey === 'users') renderUsersTab();
+            if (tabKey === 'shops') renderShopsTab();
+            if (tabKey === 'couriers') renderCouriersTab();
+            if (tabKey === 'comments') renderCommentsTab();
+            if (tabKey === 'coupons') renderCouponsTab();
+        }
+
+        // 1. ORDERS TAB
+        function renderOrdersTab() {
+            const db = getDB();
+            const container = document.getElementById("admin-orders-container");
+            container.innerHTML = "";
+
+            if (db.orders.length === 0) {
+                container.innerHTML = `<p class="text-center py-6 text-xs text-slate-400">هیچ سفارشی در سیستم ثبت نشده است.</p>`;
+                return;
+            }
+
+            db.orders.slice().reverse().forEach(order => {
+                const card = document.createElement("div");
+                card.className = "bg-white rounded-2xl border border-slate-100 p-4 shadow-sm space-y-3 text-xs";
+                
+                let statusText = "در انتظار تایید";
+                let statusColor = "bg-amber-50 text-amber-700 border-amber-100";
+                if (order.status === "preparing") { statusText = "درحال آماده‌سازی"; statusColor = "bg-blue-50 text-blue-700 border-blue-100"; }
+                if (order.status === "delivering") { statusText = "تحویل به پیک"; statusColor = "bg-cyan-50 text-cyan-700 border-cyan-100"; }
+                if (order.status === "delivered") { statusText = "تحویل مشتری"; statusColor = "bg-emerald-50 text-emerald-700 border-emerald-100"; }
+                if (order.status === "cancelled") { statusText = "لغو شده"; statusColor = "bg-red-50 text-red-700 border-red-100"; }
+
+                const freeCouriers = db.couriers.filter(c => c.isOnline && c.isFree);
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-center pb-2 border-b border-slate-50">
+                        <div>
+                            <span class="font-black text-slate-800 text-sm">کد: ${toPersianDigits(order.id)}</span>
+                            <span class="text-[9px] text-slate-400 block mt-0.5">${toPersianDigits(order.date)}</span>
+                        </div>
+                        <span class="border px-2 py-0.5 rounded-md font-bold text-[9px] ${statusColor}">${statusText}</span>
+                    </div>
+
+                    <div class="space-y-1.5 text-slate-700">
+                        <p><span class="text-slate-400 font-medium">مشتری:</span> <span class="font-bold">${order.customerName} (${toPersianDigits(order.customerPhone)})</span></p>
+                        <p><span class="text-slate-400 font-medium">آدرس تحویل:</span> <span class="font-semibold text-slate-600">${order.customerAddress}</span></p>
+                        <p><span class="text-slate-400 font-medium">فروشگاه:</span> <span class="font-bold text-emerald-600">${order.shopName}</span></p>
+                        <p><span class="text-slate-400 font-medium">جمع فاکتور:</span> <span class="font-black text-emerald-600">${formatCurrency(order.total)}</span></p>
+                        ${order.courierName ? `<p><span class="text-slate-400 font-medium">پیک تخصیص‌یافته:</span> <span class="font-bold text-slate-800"><i class="fas fa-motorcycle text-emerald-500 mr-0.5"></i> ${order.courierName}</span></p>` : ''}
+                    </div>
+
+                    <!-- Dispatch Action -->
+                    ${order.status === "preparing" && !order.courierId ? `
+                        <div class="pt-2 border-t border-slate-50 flex gap-2 items-center">
+                            <span class="text-[10px] text-amber-600 font-bold flex-grow"><i class="fas fa-exclamation-triangle"></i> آماده ارسال! پیک تخصیص دهید:</span>
+                            <select id="courier-select-${order.id}" class="bg-slate-50 border border-slate-200 rounded-lg p-1 text-[10px] font-bold text-slate-700 focus:outline-none max-w-[150px]">
+                                ${freeCouriers.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
+                                ${freeCouriers.length === 0 ? '<option value="">پیک آزاد نداریم!</option>' : ''}
+                            </select>
+                            <button onclick="dispatchCourier(${order.id})" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-[10px] px-3 py-1.5 rounded-lg transition-colors">
+                                تخصیص
+                            </button>
+                        </div>
+                    ` : ''}
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function dispatchCourier(orderId) {
+            const select = document.getElementById(`courier-select-${orderId}`);
+            if (!select || !select.value) {
+                showToast("پیک آزادی جهت تخصیص وجود ندارد یا انتخاب نشده است.", "error");
+                return;
+            }
+
+            const courierId = parseInt(select.value);
+            const db = getDB();
+
+            const order = db.orders.find(o => o.id === orderId);
+            const courier = db.couriers.find(c => c.id === courierId);
+
+            if (order && courier) {
+                order.courierId = courier.id;
+                order.courierName = courier.name;
+                order.status = "delivering"; // Switch status to Handed to courier
+
+                // Mark courier as busy
+                courier.isFree = false;
+
+                saveDB(db);
+                showToast(`سفارش به پیک ${courier.name} تخصیص یافت.`, "success");
+                renderOrdersTab();
+            }
+        }
+
+        // 2. USERS TAB
+        function renderUsersTab() {
+            const db = getDB();
+            const container = document.getElementById("admin-users-container");
+            container.innerHTML = "";
+
+            db.users.forEach(user => {
+                const card = document.createElement("div");
+                card.className = "bg-white rounded-2xl border border-slate-100 p-3.5 shadow-sm space-y-2 text-xs";
+                
+                card.innerHTML = `
+                    <div class="flex justify-between items-center font-bold">
+                        <span class="text-slate-800 text-sm">${user.name}</span>
+                        <span class="text-slate-500 tracking-wide">${toPersianDigits(user.phone)}</span>
+                    </div>
+                    <p class="text-[10px] text-slate-500 leading-relaxed bg-slate-50 p-2 rounded-xl border border-slate-100">
+                        <span class="text-slate-400 font-medium block mb-0.5">آدرس ثبت شده:</span>
+                        ${user.address}
+                    </p>
+                    <div class="flex justify-between text-[9px] text-slate-400 pt-1">
+                        <span>کد معرف: <span class="font-bold text-slate-600 uppercase">${user.referralCode}</span></span>
+                        <span>درآمد معرف: <span class="font-bold text-emerald-600">${formatCurrency(user.refEarnings || 0)}</span></span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // 3. SHOPS TAB
+        function renderShopsTab() {
+            const db = getDB();
+            const container = document.getElementById("admin-shops-container");
+            container.innerHTML = "";
+
+            db.shops.forEach(shop => {
+                const card = document.createElement("div");
+                card.className = "bg-white rounded-2xl border border-slate-100 p-4 shadow-sm space-y-3 text-xs";
+                
+                const statusBadge = shop.isOpen 
+                    ? `<span class="bg-emerald-100 text-emerald-700 text-[9px] font-bold px-2 py-0.5 rounded-full">فعال و باز</span>` 
+                    : `<span class="bg-red-100 text-red-700 text-[9px] font-bold px-2 py-0.5 rounded-full">بسته</span>`;
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-center pb-2 border-b border-slate-50">
+                        <h4 class="font-black text-slate-800 text-sm hover:text-emerald-600 cursor-pointer" onclick="toggleShopProducts(${shop.id})">
+                            ${shop.name} <i class="fas fa-chevron-down text-[9px] text-slate-400 mr-0.5"></i>
+                        </h4>
+                        ${statusBadge}
+                    </div>
+                    
+                    <div class="flex justify-between items-center text-[10px] text-slate-500">
+                        <span>دسته‌بندی: <span class="font-bold text-slate-700">${shop.category}</span></span>
+                        <span>کارمزد کمیسیون: <span class="font-black text-emerald-600">${toPersianDigits(shop.commission)}٪</span></span>
+                    </div>
+
+                    <!-- Collapsible Products List -->
+                    <div id="admin-shop-prods-${shop.id}" class="hidden space-y-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/40 text-[10px]">
+                        <h5 class="font-bold text-slate-600 mb-1">لیست کالاهای فروشگاه:</h5>
+                        <div class="divide-y divide-slate-100 max-h-40 overflow-y-auto no-scrollbar">
+                            ${db.products.filter(p => p.shopId === shop.id).map(p => `
+                                <div class="flex justify-between py-1 text-slate-700 font-medium">
+                                    <span>${p.name} (موجودی: ${toPersianDigits(p.qty)} عدد)</span>
+                                    <span class="font-bold text-slate-800">${formatCurrency(p.price)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function toggleShopProducts(shopId) {
+            const el = document.getElementById(`admin-shop-prods-${shopId}`);
+            el.classList.toggle("hidden");
+        }
+
+        // 4. COURIERS TAB
+        function renderCouriersTab() {
+            const db = getDB();
+            const container = document.getElementById("admin-couriers-container");
+            container.innerHTML = "";
+
+            db.couriers.forEach(courier => {
+                const card = document.createElement("div");
+                card.className = "bg-white rounded-2xl border border-slate-100 p-3.5 shadow-sm space-y-2.5 text-xs";
+                
+                const onlineBadge = courier.isOnline
+                    ? `<span class="bg-emerald-500 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">آنلاین</span>`
+                    : `<span class="bg-slate-300 text-slate-600 text-[9px] font-bold px-2 py-0.5 rounded-full">آفلاین</span>`;
+
+                const availabilityBadge = courier.isFree
+                    ? `<span class="bg-blue-50 text-blue-700 border border-blue-100 text-[9px] font-bold px-2 py-0.5 rounded-full">آزاد (در انتظار کار)</span>`
+                    : `<span class="bg-orange-50 text-orange-700 border border-orange-100 text-[9px] font-bold px-2 py-0.5 rounded-full">مشغول کار</span>`;
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center font-bold text-xs">
+                                <i class="fas fa-motorcycle"></i>
+                            </div>
+                            <div>
+                                <span class="font-black text-slate-800 text-sm">${courier.name}</span>
+                                <span class="text-[9px] text-slate-400 block mt-0.5">${toPersianDigits(courier.phone)}</span>
+                            </div>
+                        </div>
+                        <div class="flex gap-1.5">
+                            ${onlineBadge}
+                            ${availabilityBadge}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // 5. COMMENTS TAB
+        function renderCommentsTab() {
+            const db = getDB();
+            const container = document.getElementById("admin-comments-container");
+            container.innerHTML = "";
+
+            if (db.comments.length === 0) {
+                container.innerHTML = `<p class="text-center py-6 text-xs text-slate-400">هیچ نظری ثبت نشده است.</p>`;
+                return;
+            }
+
+            db.comments.slice().reverse().forEach(comment => {
+                const card = document.createElement("div");
+                card.className = "bg-white rounded-2xl border border-slate-100 p-4 shadow-sm space-y-3 text-xs";
+                
+                const isApproved = comment.status === "approved";
+                const statusBadge = isApproved 
+                    ? `<span class="text-emerald-600 font-bold bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded-md text-[9px]">منتشر شده</span>`
+                    : `<span class="text-amber-600 font-bold bg-amber-50 border border-amber-100 px-2 py-0.5 rounded-md text-[9px]">در انتظار تایید</span>`;
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-center pb-2 border-b border-slate-50">
+                        <div>
+                            <span class="font-bold text-slate-800">${comment.name} (${toPersianDigits(comment.phone)})</span>
+                            <span class="text-[9px] text-slate-400 block mt-0.5">${toPersianDigits(comment.date)}</span>
+                        </div>
+                        ${statusBadge}
+                    </div>
+
+                    <p class="text-xs text-slate-600 leading-relaxed bg-slate-50 p-2.5 rounded-xl border border-slate-100 font-medium">
+                        ${comment.text}
+                    </p>
+
+                    <!-- Mod Action Buttons -->
+                    <div class="flex justify-end gap-1.5">
+                        ${!isApproved ? `
+                            <button onclick="approveComment(${comment.id})" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-[9px] px-2.5 py-1.5 rounded-lg transition-colors">
+                                تایید و انتشار
+                            </button>
+                        ` : ''}
+                        <button onclick="deleteComment(${comment.id})" class="bg-red-50 hover:bg-red-100 text-red-500 font-bold text-[9px] px-2.5 py-1.5 rounded-lg transition-colors">
+                            حذف نظر
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function approveComment(commentId) {
+            const db = getDB();
+            const comment = db.comments.find(c => c.id === commentId);
+            if (comment) {
+                comment.status = "approved";
+                saveDB(db);
+                showToast("نظر کاربر با موفقیت تایید و منتشر شد.", "success");
+                renderCommentsTab();
+            }
+        }
+
+        function deleteComment(commentId) {
+            if (confirm("آیا از حذف این نظر اطمینان دارید؟")) {
+                const db = getDB();
+                db.comments = db.comments.filter(c => c.id !== commentId);
+                saveDB(db);
+                showToast("نظر کاربر با موفقیت حذف گردید.", "error");
+                renderCommentsTab();
+            }
+        }
+
+        // 6. COUPONS TAB
+        function renderCouponsTab() {
+            const db = getDB();
+            const container = document.getElementById("admin-coupons-container");
+            container.innerHTML = "";
+
+            db.coupons.forEach(coupon => {
+                const card = document.createElement("div");
+                card.className = "flex justify-between items-center p-3 bg-slate-50 border border-slate-150 rounded-xl text-xs";
+                
+                card.innerHTML = `
+                    <div class="text-right">
+                        <div class="flex items-center gap-1.5">
+                            <span class="bg-emerald-100 text-emerald-700 text-[9px] font-black px-2 py-0.5 rounded-md">${toPersianDigits(coupon.percent)}٪ تخفیف</span>
+                            <span class="font-black text-slate-800 uppercase tracking-wide text-sm">${coupon.code}</span>
+                        </div>
+                        <p class="text-[9px] text-slate-400 mt-1 font-medium">${coupon.description}</p>
+                    </div>
+                    <button onclick="deleteCoupon('${coupon.code}')" class="bg-red-50 hover:bg-red-100 text-red-500 font-bold text-[10px] px-2.5 py-1.5 rounded-lg transition-all">
+                        حذف
+                    </button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function deleteCoupon(code) {
+            if (confirm(`آیا از حذف کوپن تخفیف ${code} اطمینان دارید؟`)) {
+                const db = getDB();
+                db.coupons = db.coupons.filter(c => c.code.toUpperCase() !== code.toUpperCase());
+                saveDB(db);
+                showToast("کد تخفیف حذف گردید.", "error");
+                renderCouponsTab();
+            }
+        }
+    </script>
+</body>
+</html>

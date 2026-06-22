@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>اول مارکت | سبد خرید</title>
+    <!-- Tailwind CSS 4 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="template/css/style.css">
+</head>
+<body>
+    <div class="app-container bg-slate-50">
+        <!-- Header -->
+        <div class="bg-white p-4 border-b border-slate-100 sticky top-0 z-30 flex items-center gap-3">
+            <h2 class="text-lg font-black text-slate-800">سبد خرید شما</h2>
+        </div>
+
+        <div class="p-4 space-y-4" id="cart-content-container">
+            <!-- Dynamic Cart Contents -->
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="template/js/app.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const user = checkAuth();
+            if (!user) return;
+
+            renderCart();
+            renderBottomNavigation('cart');
+        });
+
+        function renderCart() {
+            const container = document.getElementById("cart-content-container");
+            const cart = getCart();
+            const db = getDB();
+
+            if (cart.items.length === 0) {
+                container.innerHTML = `
+                    <div class="flex flex-col items-center justify-center py-16 text-slate-400 text-center">
+                        <div class="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center text-slate-300 text-4xl mb-4 shadow-inner">
+                            <i class="fas fa-shopping-basket"></i>
+                        </div>
+                        <h3 class="text-sm font-black text-slate-700">سبد خرید شما خالی است!</h3>
+                        <p class="text-xs text-slate-400 mt-1 max-w-[200px]">شما هنوز هیچ محصولی به سبد خرید خود اضافه نکرده‌اید.</p>
+                        <a href="home.html" class="mt-6 bg-emerald-500 text-white text-xs font-bold py-2.5 px-6 rounded-xl hover:bg-emerald-600 transition-colors shadow-md shadow-emerald-500/10">
+                            برو به فروشگاه‌ها
+                        </a>
+                    </div>
+                `;
+                return;
+            }
+
+            const shop = db.shops.find(s => s.id === cart.shopId);
+            const shopName = shop ? shop.name : "فروشگاه اول مارکت";
+            
+            // Calculate prices
+            const subtotal = cart.items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const deliveryFee = 15000; // Flat motor delivery fee
+            const total = subtotal + deliveryFee;
+
+            let itemsHtml = "";
+            cart.items.forEach(item => {
+                // Find stock limit for product
+                const dbProd = db.products.find(p => p.id === item.productId);
+                const maxStock = dbProd ? dbProd.qty : 99;
+
+                itemsHtml += `
+                    <!-- Cart Item Card -->
+                    <div class="bg-white rounded-2xl border border-slate-100 p-3 flex gap-3 shadow-sm">
+                        <!-- Product Image -->
+                        <div class="w-16 h-16 rounded-xl overflow-hidden bg-slate-50 flex-shrink-0">
+                            <img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover">
+                        </div>
+
+                        <!-- Details -->
+                        <div class="flex-grow flex flex-col justify-between py-0.5">
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-800 leading-normal">${item.name}</h4>
+                                <span class="text-[10px] text-slate-400 block mt-0.5">${formatCurrency(item.price)}</span>
+                            </div>
+                            
+                            <!-- Price calculation -->
+                            <span class="text-xs font-black text-emerald-600 mt-1">
+                                ${formatCurrency(item.price * item.quantity)}
+                            </span>
+                        </div>
+
+                        <!-- Actions (Quantity & Trash) -->
+                        <div class="flex flex-col justify-between items-end">
+                            <!-- Trash Button -->
+                            <button onclick="deleteItem(${item.productId})" class="text-red-400 hover:text-red-600 p-1 text-sm focus:outline-none transition-colors" title="حذف از سبد">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+
+                            <!-- Quantity Selector -->
+                            <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl px-2 py-1 text-xs font-bold">
+                                <button onclick="adjustQty(${item.productId}, 1, ${maxStock})" class="text-emerald-500 hover:text-emerald-700 text-sm focus:outline-none">+</button>
+                                <span class="text-slate-700 text-[11px]">${toPersianDigits(item.quantity)}</span>
+                                <button onclick="adjustQty(${item.productId}, -1, ${maxStock})" class="text-slate-400 hover:text-red-500 text-sm focus:outline-none">-</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = `
+                <!-- Shop Indicator -->
+                <div class="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm flex justify-between items-center">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-store text-emerald-500"></i>
+                        <div>
+                            <span class="text-[9px] text-slate-400 block">خرید از فروشگاه</span>
+                            <span class="text-xs font-black text-slate-800">${shopName}</span>
+                        </div>
+                    </div>
+                    <!-- Add more products link -->
+                    <a href="menu.html?id=${cart.shopId}" class="text-xs text-emerald-500 font-bold hover:underline flex items-center gap-1">
+                        <i class="fas fa-plus text-[10px]"></i>
+                        <span>برگشت به منو</span>
+                    </a>
+                </div>
+
+                <!-- Items List -->
+                <div class="space-y-2.5">
+                    ${itemsHtml}
+                </div>
+
+                <!-- Price & Checkout Panel -->
+                <div class="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm space-y-3">
+                    <div class="flex justify-between text-xs text-slate-500 font-medium">
+                        <span>مجموع اقلام</span>
+                        <span>${formatCurrency(subtotal)}</span>
+                    </div>
+                    <div class="flex justify-between text-xs text-slate-500 font-medium pb-2.5 border-b border-slate-100">
+                        <span>هزینه پیک موتوری</span>
+                        <span>${formatCurrency(deliveryFee)}</span>
+                    </div>
+                    <div class="flex justify-between text-sm font-black text-slate-800">
+                        <span>مبلغ قابل پرداخت</span>
+                        <span class="text-emerald-600">${formatCurrency(total)}</span>
+                    </div>
+                </div>
+
+                <!-- Confirm Order Button -->
+                <button onclick="confirmOrder()" class="w-full bg-emerald-500 text-white font-bold py-3.5 rounded-2xl hover:bg-emerald-600 transition-colors shadow-lg shadow-emerald-500/20 text-sm flex items-center justify-center gap-2">
+                    <span>تایید و تکمیل سفارش</span>
+                    <i class="fas fa-arrow-left text-xs"></i>
+                </button>
+            `;
+        }
+
+        function adjustQty(productId, change, maxStock) {
+            if (change > 0) {
+                // Check stock
+                const cart = getCart();
+                const item = cart.items.find(i => i.productId === productId);
+                if (item && item.quantity >= maxStock) {
+                    showToast("تعداد درخواستی بیشتر از موجودی انبار است.", "error");
+                    return;
+                }
+            }
+
+            updateCartQuantity(productId, change);
+            renderCart();
+            updateCartBadge();
+        }
+
+        function deleteItem(productId) {
+            deleteFromCart(productId);
+            renderCart();
+            updateCartBadge();
+        }
+
+        function confirmOrder() {
+            window.location.href = "checkout.html";
+        }
+    </script>
+</body>
+</html>

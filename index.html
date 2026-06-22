@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>اول مارکت | لودینگ</title>
+    <!-- Tailwind CSS 4 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="template/css/style.css">
+    <style>
+        .loading-progress {
+            width: 0%;
+            animation: fill-progress 7s linear forwards;
+        }
+        @keyframes fill-progress {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+        .pulse-logo {
+            animation: logo-pulse 2s infinite ease-in-out;
+        }
+        @keyframes logo-pulse {
+            0%, 100% { transform: scale(1); opacity: 0.9; filter: drop-shadow(0 0 10px rgba(0, 184, 148, 0.4)); }
+            50% { transform: scale(1.1); opacity: 1; filter: drop-shadow(0 0 25px rgba(0, 184, 148, 0.8)); }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container justify-between items-center bg-slate-950 p-8 text-white pb-0">
+        <!-- Spacer -->
+        <div></div>
+
+        <!-- Central Logo & Brand -->
+        <div class="flex flex-col items-center text-center">
+            <div class="w-32 h-32 bg-emerald-500 rounded-3xl flex items-center justify-center pulse-logo mb-6 shadow-2xl shadow-emerald-500/50">
+                <i class="fas fa-shopping-bag text-6xl text-white"></i>
+            </div>
+            <h1 class="text-4xl font-black tracking-wider text-emerald-400 mb-2">اَوّل مارکت</h1>
+            <p class="text-slate-400 font-medium text-sm">اتصال هوشمند شهروند به فروشگاه‌های محلی</p>
+        </div>
+
+        <!-- Progress and Status -->
+        <div class="w-full max-w-xs flex flex-col items-center gap-4 mb-16">
+            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-400 rounded-full loading-progress"></div>
+            </div>
+            <div class="flex items-center gap-2 text-slate-400 text-xs">
+                <i class="fas fa-circle-notch animate-spin text-emerald-400"></i>
+                <span>در حال راه‌اندازی اپلیکیشن... <span id="countdown-text">۷</span> ثانیه</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="template/js/app.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const db = getDB();
+            
+            // If already logged in, skip the long loading screen (as per requirement: only show once)
+            if (db.currentUser) {
+                showToast("به اول مارکت خوش آمدید!", "success");
+                setTimeout(() => {
+                    window.location.href = "home.html";
+                }, 1200);
+                return;
+            }
+
+            // Otherwise, count down for 7 seconds
+            let seconds = 7;
+            const countdownEl = document.getElementById("countdown-text");
+            
+            const interval = setInterval(() => {
+                seconds--;
+                if (countdownEl) countdownEl.textContent = toPersianDigits(seconds);
+                
+                if (seconds <= 0) {
+                    clearInterval(interval);
+                    window.location.href = "login.html";
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

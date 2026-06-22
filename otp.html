@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>اول مارکت | تایید شماره تلفن</title>
+    <!-- Tailwind CSS 4 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="template/css/style.css">
+</head>
+<body>
+    <div class="app-container p-6 bg-slate-50 justify-between">
+        <!-- Top Navigation / Back -->
+        <div>
+            <div class="flex items-center gap-3 mb-8 mt-2">
+                <a href="register.html" class="w-10 h-10 bg-white rounded-xl flex items-center justify-center border border-slate-100 text-slate-700">
+                    <i class="fas fa-chevron-right text-sm"></i>
+                </a>
+                <div>
+                    <h2 class="text-xl font-black text-slate-800">کد تایید پیامکی</h2>
+                    <p class="text-slate-500 text-xs">کد ۵ رقمی فرستاده شده را وارد کنید</p>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div class="text-center mb-8">
+                <p class="text-sm text-slate-600">
+                    کد فعال‌سازی برای شماره موبایل 
+                    <span id="target-phone" class="font-bold text-slate-800 tracking-wider"></span> 
+                    ارسال شد.
+                </p>
+                <span class="text-[11px] text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full mt-2 inline-block">کد دمو جهت آزمایش: ۱۲۳۴۵</span>
+            </div>
+
+            <!-- OTP Inputs -->
+            <div class="flex justify-center gap-3 dir-ltr my-6" id="otp-container">
+                <input type="tel" maxlength="1" class="otp-input w-12 h-12 text-center text-xl font-bold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-slate-800 shadow-sm">
+                <input type="tel" maxlength="1" class="otp-input w-12 h-12 text-center text-xl font-bold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-slate-800 shadow-sm">
+                <input type="tel" maxlength="1" class="otp-input w-12 h-12 text-center text-xl font-bold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-slate-800 shadow-sm">
+                <input type="tel" maxlength="1" class="otp-input w-12 h-12 text-center text-xl font-bold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-slate-800 shadow-sm">
+                <input type="tel" maxlength="1" class="otp-input w-12 h-12 text-center text-xl font-bold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-slate-800 shadow-sm">
+            </div>
+
+            <!-- Timer and Resend -->
+            <div class="text-center mt-6">
+                <p class="text-xs text-slate-500">
+                    ارسال مجدد کد پس از 
+                    <span id="timer-text" class="font-bold text-slate-700">۰۲:۰۰</span>
+                </p>
+                <button id="resend-btn" class="text-xs text-emerald-500 font-bold hover:underline mt-2 hidden" onclick="resendCode()">
+                    ارسال مجدد کد تایید
+                </button>
+            </div>
+        </div>
+
+        <!-- Verify Button -->
+        <button onclick="verifyOTP()" class="w-full bg-emerald-500 text-white font-bold py-3.5 rounded-xl hover:bg-emerald-600 transition-colors shadow-lg shadow-emerald-500/20 text-sm mb-6">
+            تایید و ساخت حساب کاربری
+        </button>
+    </div>
+
+    <!-- Scripts -->
+    <script src="template/js/app.js"></script>
+    <script>
+        let tempUser = null;
+        let timerSeconds = 120;
+        let timerInterval;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            // Retrieve temp registration details
+            const tempData = localStorage.getItem("avel_temp_user");
+            if (!tempData) {
+                showToast("اطلاعات ثبت‌نام یافت نشد. لطفا مجددا ثبت‌نام کنید.", "error");
+                setTimeout(() => { window.location.href = "register.html"; }, 1500);
+                return;
+            }
+
+            tempUser = JSON.parse(tempData);
+            document.getElementById("target-phone").textContent = toPersianDigits(tempUser.phone);
+
+            // Set up OTP inputs auto-focusing
+            const inputs = document.querySelectorAll(".otp-input");
+            inputs[0].focus();
+
+            inputs.forEach((input, index) => {
+                input.addEventListener("input", (e) => {
+                    // Replace Persian digits if typed
+                    input.value = input.value.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+                    
+                    if (input.value && index < inputs.length - 1) {
+                        inputs[index + 1].focus();
+                    }
+                });
+
+                input.addEventListener("keydown", (e) => {
+                    if (e.key === "Backspace" && !input.value && index > 0) {
+                        inputs[index - 1].focus();
+                    }
+                });
+            });
+
+            // Start timer
+            startTimer();
+        });
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerSeconds = 120;
+            const timerEl = document.getElementById("timer-text");
+            const resendBtn = document.getElementById("resend-btn");
+            
+            resendBtn.classList.add("hidden");
+            
+            timerInterval = setInterval(() => {
+                timerSeconds--;
+                
+                const minutes = Math.floor(timerSeconds / 60);
+                const seconds = timerSeconds % 60;
+                
+                const minStr = minutes < 10 ? "0" + minutes : minutes;
+                const secStr = seconds < 10 ? "0" + seconds : seconds;
+                
+                timerEl.textContent = toPersianDigits(`${minStr}:${secStr}`);
+
+                if (timerSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    timerEl.textContent = toPersianDigits("۰۰:۰۰");
+                    resendBtn.classList.remove("hidden");
+                }
+            }, 1000);
+        }
+
+        function resendCode() {
+            showToast("کد تایید جدید ارسال شد (۱۲۳۴۵)", "success");
+            startTimer();
+        }
+
+        function verifyOTP() {
+            const inputs = document.querySelectorAll(".otp-input");
+            let code = "";
+            inputs.forEach(input => code += input.value.trim());
+
+            if (code.length < 5) {
+                showToast("لطفاً کد ۵ رقمی تایید را به طور کامل وارد کنید.", "error");
+                return;
+            }
+
+            if (code !== "12345") {
+                showToast("کد تایید اشتباه است. کد تایید دمو ۱۲۳۴۵ می‌باشد.", "error");
+                return;
+            }
+
+            // Code is correct, finalize user creation
+            const db = getDB();
+
+            // Check if user somehow registered in the meantime
+            if (db.users.find(u => u.phone === tempUser.phone)) {
+                showToast("این شماره تلفن از قبل ثبت شده است.", "error");
+                window.location.href = "login.html";
+                return;
+            }
+
+            // Manage referral reward logic
+            if (tempUser.usedReferral) {
+                // Find referring user
+                const referrer = db.users.find(u => u.referralCode.toUpperCase() === tempUser.usedReferral.toUpperCase());
+                if (referrer) {
+                    referrer.refEarnings = (referrer.refEarnings || 0) + 50000; // Gift 50,000 Tomans
+                    showToast(`کد معرف معتبر! ۵۰,۰۰۰ تومان هدیه به معرف تعلق گرفت.`, "info");
+                }
+            }
+
+            // Insert new user
+            const newUser = {
+                name: tempUser.name,
+                phone: tempUser.phone,
+                address: tempUser.address,
+                location: tempUser.location,
+                referralCode: tempUser.referralCode,
+                refEarnings: 0
+            };
+
+            db.users.push(newUser);
+            db.currentUser = newUser;
+            saveDB(db);
+
+            localStorage.removeItem("avel_temp_user");
+            
+            showToast("حساب شما با موفقیت فعال و ایجاد شد!", "success");
+            setTimeout(() => {
+                window.location.href = "home.html";
+            }, 1200);
+        }
+    </script>
+</body>
+</html>

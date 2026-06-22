@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>اول مارکت | ثبت‌نام</title>
+    <!-- Tailwind CSS 4 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="template/css/style.css">
+</head>
+<body>
+    <div class="app-container p-6 bg-slate-50">
+        <!-- Header -->
+        <div class="flex items-center gap-3 mb-6 mt-2">
+            <a href="login.html" class="w-10 h-10 bg-white rounded-xl flex items-center justify-center border border-slate-100 text-slate-700">
+                <i class="fas fa-chevron-right text-sm"></i>
+            </a>
+            <div>
+                <h2 class="text-xl font-black text-slate-800">ثبت‌نام جدید</h2>
+                <p class="text-slate-500 text-xs">حساب کاربری جدید خود را ایجاد کنید</p>
+            </div>
+        </div>
+
+        <!-- Form Card -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 space-y-4">
+            <form id="register-form" class="space-y-4">
+                <!-- Full Name -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">نام و نام خانوادگی</label>
+                    <div class="relative">
+                        <span class="absolute right-3 top-3 text-slate-400">
+                            <i class="fas fa-user"></i>
+                        </span>
+                        <input type="text" id="name-input" placeholder="مثال: آرتین اکبرپور" 
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 pr-10 pl-4 text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent" required>
+                    </div>
+                </div>
+
+                <!-- Phone Number -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">شماره تماس</label>
+                    <div class="relative">
+                        <span class="absolute right-3 top-3 text-slate-400">
+                            <i class="fas fa-phone-alt"></i>
+                        </span>
+                        <input type="tel" id="phone-input" placeholder="مثال: ۰۹۱۲۴۳۱۸۵۱۴" maxlength="11"
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 pr-10 pl-4 text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-left font-semibold placeholder:text-right" required>
+                    </div>
+                </div>
+
+                <!-- Map Picker -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5 flex justify-between items-center">
+                        <span>موقعیت مکانی روی نقشه</span>
+                        <span class="text-[10px] text-emerald-500 font-medium">(برای تغییر، نقشه را بکشید یا کلیک کنید)</span>
+                    </label>
+                    <div id="map-picker" class="relative shadow-inner">
+                        <!-- Crosshair in the center of Leaflet map -->
+                        <div class="absolute inset-0 flex items-center justify-center pointer-events-none z-50">
+                            <div class="w-8 h-8 flex items-center justify-center text-red-500 text-2xl -mt-6">
+                                <i class="fas fa-map-marker-alt drop-shadow-md animate-bounce"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="lat-input">
+                    <input type="hidden" id="lng-input">
+                </div>
+
+                <!-- Written Address -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">نشانی دقیق پستی</label>
+                    <div class="relative">
+                        <span class="absolute right-3 top-3 text-slate-400">
+                            <i class="fas fa-map-marked-alt"></i>
+                        </span>
+                        <textarea id="address-input" rows="2" placeholder="استان، شهر، خیابان، کوچه، پلاک، واحد..."
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 pr-10 pl-4 text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent resize-none" required></textarea>
+                    </div>
+                </div>
+
+                <!-- Referral Code (Optional) -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">کد معرف (اختیاری)</label>
+                    <div class="relative">
+                        <span class="absolute right-3 top-3 text-slate-400">
+                            <i class="fas fa-gift"></i>
+                        </span>
+                        <input type="text" id="referral-input" placeholder="مثال: ARTIN8514" 
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 pr-10 pl-4 text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-left font-semibold uppercase placeholder:text-right">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-emerald-500 text-white font-bold py-3 rounded-xl hover:bg-emerald-600 transition-colors shadow-lg shadow-emerald-500/20 text-sm mt-4">
+                    ارسال کد تایید (OTP)
+                </button>
+            </form>
+
+            <div class="text-center mt-4 border-t border-slate-100 pt-4">
+                <p class="text-xs text-slate-500">
+                    قبلاً ثبت‌نام کرده‌اید؟
+                    <a href="login.html" class="text-emerald-500 font-bold hover:underline">وارد شوید</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet Map JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Scripts -->
+    <script src="template/js/app.js"></script>
+    <script>
+        let map;
+        
+        document.addEventListener("DOMContentLoaded", () => {
+            // Initialize Leaflet Map centered on Damghan (default coordinates or GPS if available)
+            const defaultLat = 36.1643;
+            const defaultLng = 54.3475;
+            
+            document.getElementById("lat-input").value = defaultLat;
+            document.getElementById("lng-input").value = defaultLng;
+
+            map = L.map('map-picker', {
+                center: [defaultLat, defaultLng],
+                zoom: 14,
+                zoomControl: false
+            });
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+
+            // Update hidden inputs when map is dragged
+            map.on('move', () => {
+                const center = map.getCenter();
+                document.getElementById("lat-input").value = center.lat;
+                document.getElementById("lng-input").value = center.lng;
+            });
+
+            // Fallback: click to center map
+            map.on('click', (e) => {
+                map.panTo(e.latlng);
+                document.getElementById("lat-input").value = e.latlng.lat;
+                document.getElementById("lng-input").value = e.latlng.lng;
+            });
+
+            // Try to get user location
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition((pos) => {
+                    const coords = [pos.coords.latitude, pos.coords.longitude];
+                    map.setView(coords, 15);
+                    document.getElementById("lat-input").value = pos.coords.latitude;
+                    document.getElementById("lng-input").value = pos.coords.longitude;
+                }, () => {
+                    console.log("Could not obtain GPS coordinates, using defaults");
+                });
+            }
+        });
+
+        document.getElementById("register-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById("name-input").value.trim();
+            const phone = document.getElementById("phone-input").value.trim().replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+            const address = document.getElementById("address-input").value.trim();
+            const lat = parseFloat(document.getElementById("lat-input").value);
+            const lng = parseFloat(document.getElementById("lng-input").value);
+            const refCode = document.getElementById("referral-input").value.trim();
+
+            if (!/^09\d{9}$/.test(phone)) {
+                showToast("شماره تلفن وارد شده معتبر نیست. باید با ۰۹ شروع شده و ۱۱ رقم باشد.", "error");
+                return;
+            }
+
+            const db = getDB();
+            
+            // Check if phone number is already registered
+            if (db.users.find(u => u.phone === phone)) {
+                showToast("این شماره تلفن قبلاً ثبت شده است. لطفاً وارد شوید.", "error");
+                setTimeout(() => {
+                    window.location.href = "login.html";
+                }, 1500);
+                return;
+            }
+
+            // Save temp registration details
+            const tempUser = {
+                name: name,
+                phone: phone,
+                address: address,
+                location: { lat, lng },
+                referralCode: "REF" + phone.substring(7),
+                refEarnings: 0,
+                usedReferral: refCode || null
+            };
+
+            localStorage.setItem("avel_temp_user", JSON.stringify(tempUser));
+            
+            // Redirect to OTP page
+            showToast("کد تایید پیامک شد! (برای آزمایش: ۱۲۳۴۵)", "success");
+            setTimeout(() => {
+                window.location.href = "otp.html";
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

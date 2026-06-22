@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>اول مارکت | پنل پیک موتوری</title>
+    <!-- Tailwind CSS 4 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="template/css/style.css">
+</head>
+<body>
+    <div class="app-container bg-slate-50 pb-6">
+        <!-- Header -->
+        <div class="bg-white p-4 border-b border-slate-100 sticky top-0 z-30 shadow-sm flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="w-9 h-9 bg-emerald-500 rounded-xl flex items-center justify-center text-white">
+                    <i class="fas fa-motorcycle"></i>
+                </div>
+                <div>
+                    <h2 id="courier-name-display" class="text-xs font-black text-slate-800">پنل سفیر اول مارکت</h2>
+                    <p class="text-[9px] text-slate-400">سفیر: علی محمدی (۰۹۱۲۱۱۱۱۱۱۱)</p>
+                </div>
+            </div>
+            <!-- Online/Offline Switch -->
+            <button id="courier-status-btn" onclick="toggleOnlineStatus()" class="px-2.5 py-1 rounded-lg text-[9px] font-bold text-white transition-all shadow-sm">
+                آنلاین
+            </button>
+        </div>
+
+        <div class="p-4 space-y-4">
+            <!-- Active Assignment Card -->
+            <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm space-y-4">
+                <h3 class="text-xs font-black text-slate-800 pb-2 border-b border-slate-50 flex items-center gap-1.5">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                    <span>مأموریت فعال شما</span>
+                </h3>
+
+                <div id="active-task-container">
+                    <!-- Task or Empty State loaded here -->
+                </div>
+            </div>
+
+            <!-- Panel Instructions -->
+            <div class="bg-slate-100 border border-slate-200 rounded-2xl p-4 text-xs text-slate-600 space-y-2 font-medium">
+                <h4 class="font-bold text-slate-700">راهنمای کاربری سفیران:</h4>
+                <p>۱. جهت دریافت سفارش جدید، حتماً وضعیت خود را در بالای صفحه روی حالت «آنلاین» نگه دارید.</p>
+                <p>۲. پس از پذیرش سفارش توسط ادمین و تخصیص به شما، مشخصات کامل فروشگاه و مشتری در این صفحه ظاهر می‌گردد.</p>
+                <p>۳. مراحل فیزیکی تحویل کالا را گام به گام با دکمه‌های زیر مدیریت کنید تا وضعیت خریدار در لحظه آپدیت شود.</p>
+            </div>
+
+            <!-- Exit Button -->
+            <a href="login.html" class="w-full bg-slate-200 text-slate-700 font-bold py-3 rounded-2xl hover:bg-slate-300 transition-colors text-xs flex items-center justify-center gap-1.5">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>خروج از پنل پیک</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="template/js/app.js"></script>
+    <script>
+        const COURIER_ID = 1; // Seeded courier: Ali Mohammadi (09121111111)
+        let courierObj = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            refreshCourierPanel();
+
+            // Auto refresh every 4 seconds to check if Admin assigned an order!
+            setInterval(refreshCourierPanel, 4000);
+        });
+
+        function refreshCourierPanel() {
+            const db = getDB();
+            courierObj = db.couriers.find(c => c.id === COURIER_ID);
+            
+            if (!courierObj) return;
+
+            // Sync Online Badge
+            const btn = document.getElementById("courier-status-btn");
+            if (courierObj.isOnline) {
+                btn.className = "px-2.5 py-1 bg-emerald-500 hover:bg-emerald-600 rounded-lg text-[9px] font-bold text-white transition-all shadow-sm cursor-pointer";
+                btn.textContent = "وضعیت: آنلاین";
+            } else {
+                btn.className = "px-2.5 py-1 bg-slate-400 hover:bg-slate-500 rounded-lg text-[9px] font-bold text-white transition-all shadow-sm cursor-pointer";
+                btn.textContent = "وضعیت: آفلاین";
+            }
+
+            // Look for active order assigned to this courier
+            // Status is not delivered or cancelled
+            const activeOrder = db.orders.find(o => o.courierId === COURIER_ID && o.status !== "delivered" && o.status !== "cancelled");
+
+            const taskContainer = document.getElementById("active-task-container");
+
+            if (!activeOrder) {
+                taskContainer.innerHTML = `
+                    <div class="text-center py-10 text-slate-400">
+                        <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center text-slate-300 text-3xl mx-auto mb-3 shadow-inner">
+                            <i class="fas fa-motorcycle"></i>
+                        </div>
+                        <p class="text-xs font-bold text-slate-700">در حال حاضر مأموریتی ندارید</p>
+                        <p class="text-[10px] text-slate-400 mt-1">به محض تخصیص سفارش از طرف ادمین، اطلاعات آن در اینجا نمایش داده می‌شود.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Find shop address
+            const shop = db.shops.find(s => s.id === activeOrder.shopId);
+            const shopAddress = shop ? shop.address : "تهران، دفتر مرکزی اول مارکت";
+
+            let stepButton = "";
+            if (activeOrder.status === "preparing") {
+                stepButton = `
+                    <button onclick="updateStep('arrived_shop')" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-2.5 rounded-xl text-xs transition-colors shadow-md shadow-blue-500/10">
+                        به فروشگاه رسیدم <i class="fas fa-store mr-0.5"></i>
+                    </button>
+                `;
+            } else if (activeOrder.status === "arrived_shop" || activeOrder.status === "preparing") {
+                // If they clicked arrived, next is picked up
+                stepButton = `
+                    <button onclick="updateStep('delivering')" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-2.5 rounded-xl text-xs transition-colors shadow-md shadow-orange-500/10">
+                        مرسوله را گرفتم (شروع حرکت) <i class="fas fa-shipping-fast mr-0.5"></i>
+                    </button>
+                `;
+            } else if (activeOrder.status === "delivering") {
+                stepButton = `
+                    <button onclick="updateStep('delivered')" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs transition-colors shadow-md shadow-emerald-500/10">
+                        مرسوله تحویل مشتری شد <i class="fas fa-check-circle mr-0.5"></i>
+                    </button>
+                `;
+            }
+
+            taskContainer.innerHTML = `
+                <div class="space-y-4 text-xs">
+                    <!-- Step Indicator -->
+                    <div class="flex justify-between items-center bg-emerald-50 text-emerald-800 p-2.5 rounded-xl border border-emerald-100">
+                        <span class="font-bold">مرحله ماموریت:</span>
+                        <span class="font-black" id="mission-status-text">...</span>
+                    </div>
+
+                    <!-- Store Pick Up Address -->
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/60 relative">
+                        <span class="absolute top-2.5 left-2.5 bg-orange-100 text-orange-700 font-bold text-[9px] px-2 py-0.5 rounded-md">مبدا خرید</span>
+                        <h4 class="font-black text-slate-800 text-sm mb-1.5"><i class="fas fa-store text-orange-500 mr-0.5"></i> ${activeOrder.shopName}</h4>
+                        <p class="text-slate-600 leading-relaxed text-[11px]">${shopAddress}</p>
+                    </div>
+
+                    <!-- Customer Deliver Address -->
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/60 relative">
+                        <span class="absolute top-2.5 left-2.5 bg-emerald-100 text-emerald-700 font-bold text-[9px] px-2 py-0.5 rounded-md">مقصد تحویل</span>
+                        <h4 class="font-black text-slate-800 text-sm mb-1.5"><i class="fas fa-user text-emerald-500 mr-0.5"></i> ${activeOrder.customerName}</h4>
+                        <p class="text-slate-600 leading-relaxed text-[11px] mb-2">${activeOrder.customerAddress}</p>
+                        <a href="tel:${activeOrder.customerPhone}" class="text-emerald-600 font-bold hover:underline flex items-center gap-1">
+                            <i class="fas fa-phone-alt text-[10px]"></i>
+                            <span>تماس با مشتری (${toPersianDigits(activeOrder.customerPhone)})</span>
+                        </a>
+                    </div>
+
+                    <!-- Items checklist -->
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/60 space-y-2">
+                        <h4 class="font-bold text-slate-700 border-b border-slate-200 pb-1 text-[10px]">اقلام فاکتور جهت تطبیق:</h4>
+                        <ul class="space-y-1 divide-y divide-slate-100 text-[10px]">
+                            ${activeOrder.items.map(item => `
+                                <li class="flex justify-between py-1 text-slate-600">
+                                    <span>✓ ${item.name}</span>
+                                    <span class="font-bold text-slate-800">${toPersianDigits(item.quantity)} عدد</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+
+                    <!-- Delivery Action Button -->
+                    <div class="pt-2 border-t border-slate-100">
+                        ${stepButton}
+                    </div>
+                </div>
+            `;
+
+            // Display proper status text
+            const statusEl = document.getElementById("mission-status-text");
+            if (activeOrder.status === "preparing") statusEl.textContent = "آماده‌سازی اقلام توسط فروشگاه";
+            if (activeOrder.status === "arrived_shop") statusEl.textContent = "پیک در محل فروشگاه";
+            if (activeOrder.status === "delivering") statusEl.textContent = "در مسیر تحویل به مشتری";
+        }
+
+        function toggleOnlineStatus() {
+            const db = getDB();
+            const courier = db.couriers.find(c => c.id === COURIER_ID);
+            if (!courier) return;
+
+            courier.isOnline = !courier.isOnline;
+            saveDB(db);
+            
+            refreshCourierPanel();
+            showToast(courier.isOnline ? "شما اکنون آنلاین هستید." : "وضعیت شما به آفلاین تغییر یافت.", courier.isOnline ? "success" : "info");
+        }
+
+        function updateStep(stepCode) {
+            const db = getDB();
+            const activeOrder = db.orders.find(o => o.courierId === COURIER_ID && o.status !== "delivered" && o.status !== "cancelled");
+            
+            if (!activeOrder) return;
+
+            if (stepCode === "arrived_shop") {
+                activeOrder.status = "arrived_shop";
+                showToast("حضور شما در محل فروشگاه ثبت شد.", "success");
+            } else if (stepCode === "delivering") {
+                activeOrder.status = "delivering";
+                showToast("سفارش دریافت شد. حرکت به سمت مقصد...", "success");
+            } else if (stepCode === "delivered") {
+                activeOrder.status = "delivered";
+                
+                // Free the courier
+                const courier = db.couriers.find(c => c.id === COURIER_ID);
+                if (courier) courier.isFree = true;
+
+                showToast("سفارش با موفقیت تحویل داده شد. مأموریت پایان یافت!", "success");
+            }
+
+            saveDB(db);
+            refreshCourierPanel();
+        }
+    </script>
+</body>
+</html>

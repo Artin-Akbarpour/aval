@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>اول مارکت | درباره ما</title>
+    <!-- Tailwind CSS 4 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="template/css/style.css">
+</head>
+<body>
+    <div class="app-container bg-slate-50 pb-0">
+        <!-- Header -->
+        <div class="bg-white p-4 border-b border-slate-100 sticky top-0 z-30 flex justify-between items-center shadow-sm">
+            <div class="flex items-center gap-2">
+                <div class="w-9 h-9 bg-emerald-500 rounded-xl flex items-center justify-center text-white">
+                    <i class="fas fa-info-circle text-base"></i>
+                </div>
+                <div>
+                    <h2 class="text-sm font-black text-slate-800">درباره اول مارکت</h2>
+                    <p class="text-[10px] text-slate-400">داستان ما و تماس با ما</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scrollable Content -->
+        <div class="p-4 space-y-4 overflow-y-auto" style="height: calc(100vh - 150px);">
+            <!-- Story Card -->
+            <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm space-y-3">
+                <div class="w-16 h-16 bg-emerald-500 rounded-2xl flex items-center justify-center shadow-md shadow-emerald-500/20 mx-auto mb-2 text-white text-3xl">
+                    <i class="fas fa-shopping-bag"></i>
+                </div>
+                <h3 class="text-sm font-black text-slate-800 text-center">سامانه هوشمند اول مارکت</h3>
+                <p class="text-xs text-slate-600 leading-relaxed text-justify">
+                    اول مارکت بستری نوین، سریع و هوشمند است که با هدف تسهیل خریدهای روزانه طراحی شده است. ما شما را به صورت مستقیم به بهترین سوپرمارکت‌ها، داروخانه‌ها، نانوایی‌ها، آجیل‌فروشی‌ها و قنادی‌های محله‌تان متصل می‌کنیم. با ثبت سفارش در اول مارکت، پیک‌های اختصاصی ما فوراً به فروشگاه مراجعه کرده، اقلام شما را تهیه و درب منزل تحویلتان می‌دهند.
+                </p>
+            </div>
+
+            <!-- Features Card -->
+            <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm space-y-3">
+                <h3 class="text-xs font-black text-slate-800 pb-2 border-b border-slate-50">مزایای خرید از اول مارکت</h3>
+                <div class="space-y-2.5 text-xs text-slate-600 font-medium">
+                    <div class="flex items-start gap-2.5">
+                        <i class="fas fa-check-circle text-emerald-500 mt-0.5 text-sm"></i>
+                        <span>ارسال فوق‌العاده سریع با پیک‌های اختصاصی اول مارکت</span>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                        <i class="fas fa-check-circle text-emerald-500 mt-0.5 text-sm"></i>
+                        <span>تضمین قیمت یکسان با فروشگاه فیزیکی و کیفیت ممتاز</span>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                        <i class="fas fa-check-circle text-emerald-500 mt-0.5 text-sm"></i>
+                        <span>پشتیبانی آنلاین و پاسخگویی سریع به مشکلات خریداران</span>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                        <i class="fas fa-check-circle text-emerald-500 mt-0.5 text-sm"></i>
+                        <span>سیستم معرف ویژه با پورسانت نقدی عالی برای معرفی به دوستان</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Card -->
+            <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm space-y-3">
+                <h3 class="text-xs font-black text-slate-800 pb-2 border-b border-slate-50">اطلاعات تماس و پشتیبانی</h3>
+                <div class="space-y-3 text-xs text-slate-700 font-medium">
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">تلفن پشتیبانی:</span>
+                        <a href="tel:02191000000" class="text-emerald-600 font-bold tracking-wide">۰۲۱-۹۱۰۰۰۰۰۰</a>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">پست الکترونیکی:</span>
+                        <span class="text-slate-600">support@avelmarket.ir</span>
+                    </div>
+                    <div class="flex flex-col gap-1.5 pt-2 border-t border-slate-50">
+                        <span class="text-slate-400">دفتر مرکزی:</span>
+                        <span class="text-slate-600 leading-relaxed">ایران، استان سمنان، شهرستان دامغان، بلوار آزادی، ساختمان اول مارکت</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="template/js/app.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const user = checkAuth();
+            if (!user) return;
+
+            // Render bottom navigation
+            renderBottomNavigation('about');
+        });
+    </script>
+</body>
+</html>

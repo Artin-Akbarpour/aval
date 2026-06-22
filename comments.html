@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>اول مارکت | نظرات و پیشنهادات</title>
+    <!-- Tailwind CSS 4 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="template/css/style.css">
+</head>
+<body>
+    <div class="app-container bg-slate-50 pb-0">
+        <!-- Header -->
+        <div class="bg-white p-4 border-b border-slate-100 sticky top-0 z-30 flex justify-between items-center shadow-sm">
+            <div class="flex items-center gap-2">
+                <div class="w-9 h-9 bg-emerald-500 rounded-xl flex items-center justify-center text-white">
+                    <i class="fas fa-comment-alt text-base"></i>
+                </div>
+                <div>
+                    <h2 class="text-sm font-black text-slate-800">نظرات و پیشنهادات</h2>
+                    <p class="text-[10px] text-slate-400">نظرات کاربران اول مارکت</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="p-4 space-y-4 overflow-y-auto" style="height: calc(100vh - 150px);">
+            <!-- Form Card -->
+            <div class="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm space-y-3">
+                <h3 class="text-xs font-black text-slate-800 flex items-center gap-1.5">
+                    <i class="fas fa-pen-fancy text-emerald-500"></i>
+                    <span>ثبت نظر یا پیشنهاد جدید</span>
+                </h3>
+                <form id="comment-form-comments-page" class="space-y-3">
+                    <textarea id="comments-page-text" rows="3" placeholder="پیشنهاد، انتقاد یا تجربه خرید خود از اول مارکت را بنویسید..."
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-3.5 text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none" required></textarea>
+                    <button type="submit" class="w-full bg-emerald-500 text-white font-bold py-2.5 rounded-xl hover:bg-emerald-600 transition-colors shadow-md shadow-emerald-500/10 text-xs">
+                        ارسال نظر جهت تایید مدیر
+                    </button>
+                </form>
+            </div>
+
+            <!-- Comments Timeline List -->
+            <div class="space-y-3">
+                <h3 class="text-xs font-black text-slate-400">آخرین نظرات تایید شده</h3>
+                <div id="comments-timeline" class="space-y-3">
+                    <!-- Dynamic timeline comments loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="template/js/app.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const user = checkAuth();
+            if (!user) return;
+
+            renderTimelineComments();
+
+            // Set up form submit
+            document.getElementById("comment-form-comments-page").addEventListener("submit", (e) => {
+                e.preventDefault();
+                const text = document.getElementById("comments-page-text").value.trim();
+                const db = getDB();
+
+                const newComment = {
+                    id: Math.floor(Math.random() * 100000),
+                    name: user.name,
+                    phone: user.phone,
+                    text: text,
+                    date: new Date().toLocaleDateString('fa-IR'),
+                    status: "pending" // Pending admin review
+                };
+
+                db.comments.push(newComment);
+                saveDB(db);
+
+                document.getElementById("comments-page-text").value = "";
+                showToast("نظر شما ثبت شد و پس از بررسی ادمین فعال می‌شود.", "success");
+            });
+
+            // Render bottom navigation
+            renderBottomNavigation('comments');
+        });
+
+        function renderTimelineComments() {
+            const db = getDB();
+            const container = document.getElementById("comments-timeline");
+            container.innerHTML = "";
+
+            // Filter approved comments only
+            const approved = db.comments.filter(c => c.status === "approved");
+
+            if (approved.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-6 text-center border border-slate-100 text-slate-400">
+                        <i class="fas fa-comments text-4xl mb-2 text-slate-200"></i>
+                        <p class="text-xs font-bold">هنوز هیچ نظری ثبت نشده است.</p>
+                        <p class="text-[10px] text-slate-400 mt-1">اولین کسی باشید که تجربه خرید خود را می‌نویسد!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Render comments reverse chronological
+            approved.slice().reverse().forEach(comment => {
+                const bubble = document.createElement("div");
+                bubble.className = "bg-white rounded-2xl border border-slate-100 p-4 shadow-sm space-y-2.5 relative overflow-hidden";
+                
+                bubble.innerHTML = `
+                    <div class="flex justify-between items-center text-xs">
+                        <div class="flex items-center gap-2">
+                            <div class="w-7 h-7 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center font-bold text-xs">
+                                ${comment.name.substring(0, 1)}
+                            </div>
+                            <span class="font-bold text-slate-800">${comment.name}</span>
+                        </div>
+                        <span class="text-[10px] text-slate-400 font-medium">${toPersianDigits(comment.date)}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed bg-slate-50/50 p-2.5 rounded-xl border border-slate-50 font-medium">
+                        ${comment.text}
+                    </p>
+                    <div class="absolute -bottom-2 -left-2 text-slate-50 text-5xl pointer-events-none rotate-12 opacity-40">
+                        <i class="fas fa-quote-left"></i>
+                    </div>
+                `;
+                container.appendChild(bubble);
+            });
+        }
+    </script>
+</body>
+</html>

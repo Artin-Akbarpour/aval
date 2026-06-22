@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>اول مارکت | ورود</title>
+    <!-- Tailwind CSS 4 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="template/css/style.css">
+</head>
+<body>
+    <div class="app-container justify-between p-6 bg-slate-50">
+        <!-- Header / Logo -->
+        <div class="flex flex-col items-center text-center mt-8">
+            <div class="w-20 h-20 bg-emerald-500 rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-500/30 mb-4">
+                <i class="fas fa-shopping-bag text-4xl text-white"></i>
+            </div>
+            <h2 class="text-2xl font-black text-slate-800">ورود به اول مارکت</h2>
+            <p class="text-slate-500 text-xs mt-1">شماره موبایل خود را جهت ورود وارد نمایید</p>
+        </div>
+
+        <!-- Form Card -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 my-6">
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-2">شماره تماس</label>
+                    <div class="relative">
+                        <span class="absolute right-3 top-3.5 text-slate-400">
+                            <i class="fas fa-phone-alt"></i>
+                        </span>
+                        <input type="tel" id="phone-input" placeholder="مثال: ۰۹۱۲۴۳۱۸۵۱۴" maxlength="11"
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 pr-10 pl-4 text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-left font-semibold placeholder:text-right" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-emerald-500 text-white font-bold py-3.5 rounded-xl hover:bg-emerald-600 transition-colors shadow-lg shadow-emerald-500/20 text-sm">
+                    ورود به حساب
+                </button>
+            </form>
+
+            <div class="text-center mt-6">
+                <p class="text-xs text-slate-500">
+                    حساب کاربری ندارید؟
+                    <a href="register.html" class="text-emerald-500 font-bold hover:underline">ثبت‌نام کنید</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Demo Accounts Quick Access -->
+        <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-4 mb-6">
+            <h3 class="text-xs font-bold text-emerald-800 mb-3 flex items-center gap-1.5">
+                <i class="fas fa-info-circle"></i>
+                <span>تست سریع بخش‌های مختلف وب‌اپلیکیشن (کلیک کنید)</span>
+            </h3>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+                <button onclick="quickLogin('09124318514')" class="flex items-center gap-1.5 p-2 bg-white rounded-lg border border-emerald-100 hover:bg-emerald-100 text-slate-700 font-medium text-right">
+                    <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                    <span>پنل کاربر (آرتین)</span>
+                </button>
+                <button onclick="quickLogin('09124318513')" class="flex items-center gap-1.5 p-2 bg-white rounded-lg border border-emerald-100 hover:bg-emerald-100 text-slate-700 font-medium text-right">
+                    <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+                    <span>پنل فروشگاه</span>
+                </button>
+                <button onclick="quickLogin('09120000000')" class="flex items-center gap-1.5 p-2 bg-white rounded-lg border border-emerald-100 hover:bg-emerald-100 text-slate-700 font-medium text-right">
+                    <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+                    <span>پنل مدیریت ادمین</span>
+                </button>
+                <button onclick="quickLogin('09121111111')" class="flex items-center gap-1.5 p-2 bg-white rounded-lg border border-emerald-100 hover:bg-emerald-100 text-slate-700 font-medium text-right">
+                    <span class="w-2 h-2 rounded-full bg-cyan-500"></span>
+                    <span>پنل پیک موتوری</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="template/js/app.js"></script>
+    <script>
+        document.getElementById("login-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const phone = document.getElementById("phone-input").value.trim();
+            handleLoginFlow(phone);
+        });
+
+        function quickLogin(phone) {
+            handleLoginFlow(phone);
+        }
+
+        function handleLoginFlow(phone) {
+            // Standardize number (replace Persian digits if entered)
+            const standardPhone = phone.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+
+            if (!/^09\d{9}$/.test(standardPhone)) {
+                showToast("شماره تلفن وارد شده معتبر نیست. باید با ۰۹ شروع شده و ۱۱ رقم باشد.", "error");
+                return;
+            }
+
+            const db = getDB();
+
+            // 1. Check if Shop Owner login
+            if (standardPhone === "09124318513") {
+                showToast("ورود به پنل فروشگاه با موفقیت انجام شد.", "success");
+                setTimeout(() => {
+                    window.location.href = "shop-panel.html";
+                }, 1000);
+                return;
+            }
+
+            // 2. Check if Admin login
+            if (standardPhone === "09120000000") {
+                showToast("خوش آمدید مدیر محترم. انتقال به پنل مدیریت...", "success");
+                setTimeout(() => {
+                    window.location.href = "admin-panel.html";
+                }, 1000);
+                return;
+            }
+
+            // 3. Check if Courier login
+            if (standardPhone === "09121111111") {
+                showToast("ورود به پنل پیک موتوری انجام شد.", "success");
+                setTimeout(() => {
+                    window.location.href = "courier-panel.html";
+                }, 1000);
+                return;
+            }
+
+            // 4. Check if Customer exists
+            const user = db.users.find(u => u.phone === standardPhone);
+            if (user) {
+                db.currentUser = user;
+                saveDB(db);
+                showToast(`خوش آمدید ${user.name}!`, "success");
+                setTimeout(() => {
+                    window.location.href = "home.html";
+                }, 1000);
+            } else {
+                showToast("این شماره در سیستم ثبت نشده است. لطفاً ابتدا ثبت‌نام کنید.", "error");
+            }
+        }
+    </script>
+</body>
+</html>
